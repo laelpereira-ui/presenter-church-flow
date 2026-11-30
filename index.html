@@ -1008,6 +1008,10 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
       <details name="faq"><summary>Consigo trazer as músicas do programa que uso hoje?</summary><p>Sim. Importa do EasyWorship 6 e 7, ProPresenter 4 a 7, Holyrics, OpenLP, FreeShow, OpenSong, ChordPro, CCLI SongSelect, PowerPoint e texto simples. Antes de importar, você vê a lista e as músicas repetidas.</p></details>
       <details name="faq"><summary>Funciona com a minha app de escala de equipe?</summary><p>Liga-se ao <a href="https://escalachurchflow-woad.vercel.app/site" target="_blank" rel="noopener">Escala Flow</a>, uma app de escala para igrejas, gratuita e sem anúncios. A ligação é opcional e faz-se com um QR code. Importa músicas ou o culto inteiro, já no tom que a equipe vai tocar. Quem usa outra app de escalas continua a poder importar as músicas dos programas indicados acima.</p></details>
       <details name="faq"><summary>O pregador pode mandar os versículos para o telão?</summary><p>Sim, com o <a href="https://pulpitochurchflow.vercel.app/site" target="_blank" rel="noopener">Púlpito</a>, uma app gratuita de esboços de sermão. O versículo que o pregador toca aparece no telão com a Bíblia instalada no Presenter, e segurar uma linha do esboço projeta essa linha. O operador escolhe se está No ar, em Pausa (o pregador pode ligar) ou Parado (só o operador volta a ligar).</p></details>
+      <details name="faq"><summary>O vídeo engasga no meu computador. O que faço?</summary><p>Use <b>⚡ Otimizar</b>: botão direito no vídeo, na Mídia ou nos Fundos. O programa converte-o para um MP4 mais leve, no tamanho da tela principal, e usa a placa de vídeo quando consegue. Só avisa se valer a pena e o original só se apaga se você pedir. Na primeira vez baixa uma ferramenta gratuita (o FFmpeg), que precisa de internet uma única vez.</p></details>
+      <details name="faq"><summary>Posso mudar o nome dos arquivos de mídia sem estragar a programação?</summary><p>Pode. Mude o nome no cartão (✎) ou no próprio Explorador/Finder: o programa reconhece o arquivo e acerta sozinho as programações, anúncios, macros e o logo que o usavam. Se um arquivo ainda faltar, avisa em vez de mostrar uma tela vazia.</p></details>
+      <details name="faq"><summary>Dá para ter vários conjuntos de temas e fundos (jovens, culto, outra igreja)?</summary><p>Dá, com os <b>Perfis</b> (botão na barra de cima). Cada perfil tem os seus temas, fundos, mídia e layouts; as músicas, as Bíblias e as programações ficam comuns, e você escolhe o que partilhar. O perfil Principal é o que já existia: nada se perde ao atualizar.</p></details>
+      <details name="faq"><summary>Funciona numa TV smart (Hisense, por exemplo)?</summary><p>Sim. Na mesma rede, abra o link da saída no navegador da TV. As TVs com navegador antigo, como as Hisense VIDAA, recebem automaticamente uma versão adaptada. O palco e o remote pedem um navegador mais recente (celular, tablet ou computador).</p></details>
       <details name="faq"><summary>E se eu me perder no programa?</summary><p>Carregue em ? e escreva a dúvida com as suas palavras. A Ajuda mostra a melhor resposta e leva-o ao sítio certo. O assistente inicial também pode ser aberto outra vez a qualquer momento.</p></details>
       <details name="faq"><summary>Os meus dados estão seguros?</summary><p>Ficam na pasta Documentos › Presenter Flow Dados. Há uma cópia de segurança automática por dia, o que se apaga fica 15 dias no Lixo e quase tudo se desfaz com Ctrl+Z. O remote pode ter PIN.</p></details>
       <details name="faq"><summary>Dá para montar um videowall com várias TVs?</summary><p>Sim. No assistente de cenário escolhe Videowall, indica quantas TVs há na largura e na altura e o programa divide a imagem por elas, cada TV numa saída. Pode compensar o espaço das molduras (em milímetros, com o tamanho da TV, ou em pixels) para a imagem continuar sem deformar, e escolher a ordem de numeração das TVs. Um padrão de teste contínuo ajuda a afinar tudo. O computador precisa de placa de vídeo com saídas suficientes e de potência para desenhar a parede inteira.</p></details>
@@ -1338,7 +1342,11 @@ setInterval(() => { const d = new Date(); $("#monClock").textContent = d.toLocal
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
     mv: '<rect x="2" y="3" width="20" height="15" rx="2"/><path d="M2 10.5h20M9 3v15M15 3v15M8 21h8"/>',
-    drag: '<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>'
+    drag: '<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>'
   };
   const F = [
     ["help", "Ajuda que entende", "Escreva a dúvida como fala. A melhor resposta aparece com um botão que leva ao sítio certo, sem internet."],
@@ -1359,7 +1367,12 @@ setInterval(() => { const d = new Date(); $("#monClock").textContent = d.toLocal
     ["layers", "Fundo em cada tema", "Cada tema pode trazer o seu fundo: imagem, vídeo, fundo animado ou cor. Um fundo posto num slide tem prioridade."],
     ["film", "Vídeos que não pesam", "As miniaturas são uma imagem guardada, não o vídeo a abrir. Num computador mais fraco, o arranque do vídeo fica suave."],
     ["stage", "Editor de palco à mão", "Puxe qualquer lado ou canto, com ímã e alinhar. Elementos sobrepostos escolhem-se com um clique repetido ou na lista."],
-    ["drag", "Largue na programação", "Músicas, versículos, mídia, câmeras e até arquivos do computador. Anúncios: um só parado, ou a rodar por todos."]
+    ["drag", "Largue na programação", "Músicas, versículos, mídia, câmeras e até arquivos do computador. Anúncios: um só parado, ou a rodar por todos."],
+    ["bolt", "Otimizar vídeos", "Um vídeo pesado engasga? Converta-o para uma versão leve, no tamanho da sua tela, usando a placa de vídeo. O original só se apaga se você quiser."],
+    ["user", "Um perfil por ministério", "Jovens, culto de domingo, outra igreja: cada perfil com os seus temas, fundos, mídia e layouts, sem misturar. Músicas e Bíblias ficam comuns."],
+    ["folder", "Coleções e Favoritos na Mídia", "Junte vídeos e imagens em pastas suas (a conferência, o Natal) e marque as favoritas com a estrela. Procure e ordene por nome, data, tipo ou tamanho."],
+    ["pen", "Mude o nome sem medo", "Renomeie um ficheiro no programa ou no Explorador: programações, anúncios, macros e o logo que o usavam acompanham o nome novo."],
+    ["tv", "TVs smart antigas também", "A saída em link abre até em TVs com navegador antigo, como as Hisense VIDAA: a TV do saguão mostra anúncios e slides sem cabo nem computador extra."]
   ];
   const card = ([ic, t, d]) => `<article class="card rise"><div class="txt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[ic]}</svg></span><h4>${t}</h4><p>${d}</p></div></article>`;
   const M = [
@@ -1375,7 +1388,7 @@ setInterval(() => { const d = new Date(); $("#monClock").textContent = d.toLocal
     ["outs", "Looks das saídas", "Um clique muda, em cada saída, as camadas, o tema e o layout do palco. Aplica-se no painel Mistura, numa macro, por MIDI ou pelo Companion."],
     ["sound", "Som com fade e fim de vídeo à medida", "O som acompanha a transição entre vídeos. E cada vídeo diz o que fazer quando acaba: repetir, passar ao seguinte, pôr o logo, limpar ou correr uma macro."],
     ["list", "Secção inteira à vista", "Clique no título de uma secção da programação e veja os slides de todos os itens, com as setas a seguir pela secção."],
-    ["sound", "Áudio e anúncios em loop", "Áudio nas saídas que escolher e uma fila de avisos para o saguão que roda sozinha, independente do slide."]
+    ["sound", "Áudio e anúncios em loop", "Áudio nas saídas que escolher e uma fila de avisos para o saguão que roda sozinha, independente do slide. Duplo clique põe só um aviso no ar, e os pontinhos à esquerda arrastam para mudar a ordem."]
   ];
   $("#allGrid").innerHTML = F.map(card).join("");
   $("#mixGrid").innerHTML = M.map(card).join("");
