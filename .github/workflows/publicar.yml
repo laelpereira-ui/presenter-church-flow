@@ -1,6 +1,7 @@
 # Publica uma versão nova do Presenter Flow A PARTIR DESTE REPOSITÓRIO PÚBLICO (onde os minutos do GitHub Actions são
 # grátis e sem limite). O código do programa continua PRIVADO, em laelpereira-ui/presenter-church-flow-app: esta
-# automatização vai buscá-lo só para gerar os instaladores, que ficam nas "Releases" deste repositório (o site lê-as sozinho).
+# automatização vai buscá-lo só para gerar os instaladores (Windows, Mac e Linux), que ficam nas "Releases" deste
+# repositório (o site lê-as sozinho).
 #
 # Precisa UMA vez do segredo APP_CODE_TOKEN (Settings › Secrets and variables › Actions › New repository secret, NESTE
 # repositório): um «fine-grained token» do GitHub com acesso SÓ ao repositório presenter-church-flow-app e a permissão
@@ -124,6 +125,64 @@ jobs:
           name: microsoft-store
           path: dist/*.appx
           retention-days: 30
+
+  # Linux: AppImage (qualquer distribuição; atualiza-se sozinho pelo latest-linux.yml) e .deb (Ubuntu/Debian/Mint).
+  # Vão para a mesma Release, como os .dmg.
+  linux:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CODIGO }}
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Versão e destino das atualizações
+        env:
+          VERSAO: ${{ needs.windows.outputs.versao }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            const v = process.env.VERSAO, [owner, repo] = process.env.DESTINO.split('/');
+            p.version = v;
+            p.build.publish = [{ provider: 'github', owner, repo, releaseType: v.includes('-') ? 'prerelease' : 'release' }];
+            fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
+          "
+
+      - name: Instalar componentes
+        run: npm install --no-audit --no-fund
+
+      - name: Gerar o AppImage e o .deb
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          node scripts/minificar.js
+          npx electron-builder --linux AppImage deb --x64 --publish never
+
+      - name: Juntar os instaladores Linux à Release
+        if: ${{ github.event.inputs.so_testar != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ needs.windows.outputs.versao }}
+        run: gh release upload "v$VERSAO" dist/*.AppImage dist/*.deb dist/latest-linux.yml --repo "$DESTINO" --clobber
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event.inputs.so_testar == 'true' }}
+        continue-on-error: true
+        with:
+          name: instalador-linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/latest-linux.yml
+          retention-days: 3
 
   # Mac: os dois .dmg (chip Apple e Intel) vão para a mesma Release. O programa no Mac lê as Releases (updateRepo),
   # baixa o .dmg certo e troca a app sozinho (electron/updater.js).

@@ -448,6 +448,8 @@ section{position:relative;scroll-margin-top:84px}
 .dl-card .os{display:flex;align-items:center;gap:12px;font:700 26px/1 var(--f-display)}
 .dl-card .os svg{width:30px;height:30px}
 .dl-card .meta{font:500 13px/1.6 var(--f-mono);color:var(--muted)}
+.dl-card.dl-linux{grid-column:1/-1}
+@media (min-width:900px){.dl-card.dl-linux{grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center}.dl-linux .os,.dl-linux .meta{grid-column:1}.dl-linux .dl-btns{grid-column:2;grid-row:1/span 2;padding-top:30px}.dl-linux .dl-note,.dl-linux .dl-tip{grid-column:1/-1}}
 .dl-card .rb{position:absolute;top:22px;right:22px;font:700 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--grad-gold);color:var(--gold-ink)}
 .dl-btns{display:flex;flex-wrap:wrap;gap:10px}
 .dl-note{font-size:14px;color:var(--muted);min-height:1.2em}
@@ -954,6 +956,17 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
           <p class="dl-note" id="noteMac" aria-live="polite"></p>
           <p class="dl-tip">Na primeira vez, tente abrir a app e depois vá a Definições do Sistema › Privacidade e Segurança › <b>Abrir mesmo assim</b> (até ao macOS 14 também serve o botão direito › Abrir). Se o Mac disser que está danificada, no Terminal: <code>xattr -cr "/Applications/Presenter Flow.app"</code></p>
         </div>
+        <div class="dl-card dl-linux" id="cardLinux">
+          <span class="rb" hidden>Para o seu computador</span>
+          <div class="os"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2c-2.3 0-3.7 1.9-3.7 4.5 0 1.2.2 2.1-.5 3.2C6.5 11.6 5 13.9 5 16.6c0 1.3.4 2.3 1.2 3-.7.6-1.3 1.2-1.1 1.8.3.8 2 .6 3.2.6h7.4c1.2 0 2.9.2 3.2-.6.2-.6-.4-1.2-1.1-1.8.8-.7 1.2-1.7 1.2-3 0-2.7-1.5-5-2.8-6.9-.7-1.1-.5-2-.5-3.2C15.7 3.9 14.3 2 12 2zm-1.6 4.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm3.2 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM12 11c-1.9 0-3.2 2.4-3.2 5.2 0 2 1.2 3.3 3.2 3.3s3.2-1.3 3.2-3.3c0-2.8-1.3-5.2-3.2-5.2z"/></svg>Linux</div>
+          <p class="meta">64-bit · AppImage (qualquer distribuição) ou .deb (Ubuntu, Debian, Mint)</p>
+          <div class="dl-btns">
+            <a class="btn btn-primary" id="dlLinuxApp" href="#download"><span class="bs"><span>AppImage</span><small>Atualiza-se sozinho</small></span></a>
+            <a class="btn btn-glass" id="dlLinuxDeb" href="#download"><span class="bs"><span>.deb</span><small>Ubuntu, Debian, Mint</small></span></a>
+          </div>
+          <p class="dl-note" id="noteLinux" aria-live="polite"></p>
+          <p class="dl-tip">AppImage: botão direito › Propriedades › Permissões › <b>Permitir execução do arquivo como um programa</b>, e abra com duplo clique.</p>
+        </div>
       </div>
       <div class="dl-more">
         <div class="panel"><h3>O que vem no programa</h3><ul id="notes"></ul></div>
@@ -1005,6 +1018,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
     <div>
       <details name="faq" open><summary>É mesmo gratuito?</summary><p>Sim. Não há plano pago, período de teste, marca d'água nem anúncios. Todos os recursos vêm no mesmo instalador, e o instalador original pode ser partilhado com outras igrejas.</p></details>
       <details name="faq"><summary>Preciso de internet durante o culto?</summary><p>Não. O programa roda no seu computador. A internet só é usada para procurar letras, baixar vídeos grátis e verificar atualizações.</p></details>
+      <details name="faq"><summary>Funciona no Linux?</summary><p>Sim, a partir da Beta 3.14, em Linux de 64 bits. O <b>AppImage</b> funciona na maioria das distribuições e atualiza-se sozinho; o <b>.deb</b> é para Ubuntu, Debian e Mint. Para o NDI, instale o NDI para Linux.</p></details>
       <details name="faq"><summary>Funciona no Mac?</summary><p>Sim, nos Macs com chip Apple (M1 a M4) e nos Macs Intel, a partir do macOS 10.15 (Catalina). Na primeira vez, tente abrir a app e depois vá a Definições do Sistema › Privacidade e Segurança › Abrir mesmo assim.</p></details>
       <details name="faq"><summary>Consigo trazer as músicas do programa que uso hoje?</summary><p>Sim. Importa do EasyWorship 6 e 7, ProPresenter 4 a 7, Holyrics, OpenLP, FreeShow, OpenSong, ChordPro, CCLI SongSelect, PowerPoint e texto simples. Antes de importar, você vê a lista e as músicas repetidas.</p></details>
       <details name="faq"><summary>Funciona com a minha app de escala de equipe?</summary><p>Liga-se ao <a href="https://escalachurchflow-woad.vercel.app/site" target="_blank" rel="noopener">Escala Flow</a>, uma app de escala para igrejas, gratuita e sem anúncios. A ligação é opcional e faz-se com um QR code. Importa músicas ou o culto inteiro, já no tom que a equipe vai tocar. Quem usa outra app de escalas continua a poder importar as músicas dos programas indicados acima.</p></details>
@@ -1452,7 +1466,7 @@ async function macChip() {
   } catch { }
   return null;
 }
-const os = (() => { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent; return /mac|iphone|ipad/i.test(p) ? "mac" : "win"; })();
+const os = (() => { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent; return /mac|iphone|ipad/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(navigator.userAgent) ? "linux" : "win"; })();
 const fmtDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }); } catch { return d; } };
 async function exists(url) { if (!url) return false; try { const r = await fetch(url, { method: "HEAD", cache: "no-store" }); return r.ok; } catch { return false; } }
 async function githubReleases() {
@@ -1465,8 +1479,8 @@ async function githubReleases() {
       const a = (x.assets || []).filter(f => !/blockmap|\.yml$/i.test(f.name));
       const pick = re => (a.find(f => re.test(f.name)) || {}).browser_download_url || null;
       const notes = (x.body || "").split(/\r?\n/).map(l => l.replace(/^\s*[-*•]\s*/, "").trim()).filter(l => l && !/^#/.test(l)).slice(0, 8);
-      return { version: x.tag_name.replace(/^v/i, ""), date: (x.published_at || "").slice(0, 10), win: pick(/\.exe$/i), macArm: pick(/arm64\.dmg$/i), macIntel: pick(/x64\.dmg$/i), notes, test: !!x.prerelease, remote: true };
-    }).filter(x => x.win || x.macArm || x.macIntel);
+      return { version: x.tag_name.replace(/^v/i, ""), date: (x.published_at || "").slice(0, 10), win: pick(/\.exe$/i), macArm: pick(/arm64\.dmg$/i), macIntel: pick(/x64\.dmg$/i), linuxApp: pick(/\.AppImage$/i), linuxDeb: pick(/\.deb$/i), notes, test: !!x.prerelease, remote: true };
+    }).filter(x => x.win || x.macArm || x.macIntel || x.linuxApp);
     if (!out.length) return null;
     // a versão principal é a final mais recente; enquanto não houver nenhuma final, é a de teste (alpha/beta) mais recente
     const main = out.find(x => !x.test) || out[0];
@@ -1482,16 +1496,18 @@ async function setupDownloads() {
   $("#dlVer").textContent = nice(L.version); $("#dlDate").textContent = (L.date ? fmtDate(L.date) : "") + (L.test ? " · versão " + tag(L.version) + ": pode ter falhas" : "");
   $("#heroDlMeta").textContent = "Grátis · " + nice(L.version).replace(/^v/, "versão ") + (L.test && !/^Beta/.test(nice(L.version)) ? " (" + tag(L.version) + ")" : "");
   $("#notes").innerHTML = L.notes.map(n => `<li>${esc(n)}</li>`).join("");
-  $("#oldList").innerHTML = rel.length > 1 ? rel.slice(1).map(r => `<li><span class="v">${esc(nice(r.version))}${r.test && !/^Beta/.test(nice(r.version)) ? " (" + tag(r.version) + ")" : ""}</span><span style="color:var(--muted);font-size:14px">${r.date ? fmtDate(r.date) : ""}</span><span class="links">${r.win ? `<a href="${esc(r.win)}">Windows</a>` : ""}${r.macArm ? `<a href="${esc(r.macArm)}">Mac M</a>` : ""}${r.macIntel ? `<a href="${esc(r.macIntel)}">Mac Intel</a>` : ""}</span></li>`).join("") : `<li style="display:block;color:var(--muted);font-size:15px">Esta é a primeira versão. As anteriores aparecem aqui quando sair a próxima.</li>`;
+  $("#oldList").innerHTML = rel.length > 1 ? rel.slice(1).map(r => `<li><span class="v">${esc(nice(r.version))}${r.test && !/^Beta/.test(nice(r.version)) ? " (" + tag(r.version) + ")" : ""}</span><span style="color:var(--muted);font-size:14px">${r.date ? fmtDate(r.date) : ""}</span><span class="links">${r.win ? `<a href="${esc(r.win)}">Windows</a>` : ""}${r.macArm ? `<a href="${esc(r.macArm)}">Mac M</a>` : ""}${r.macIntel ? `<a href="${esc(r.macIntel)}">Mac Intel</a>` : ""}${r.linuxApp ? `<a href="${esc(r.linuxApp)}">Linux</a>` : ""}</span></li>`).join("") : `<li style="display:block;color:var(--muted);font-size:15px">Esta é a primeira versão. As anteriores aparecem aqui quando sair a próxima.</li>`;
   // links do GitHub já vêm confirmados pela lista de Releases; arquivos locais (pasta downloads) são verificados
   const ok = u => !u ? Promise.resolve(false) : /^https?:/i.test(u) ? Promise.resolve(true) : exists(u);
-  const [w, ma, mi] = await Promise.all([ok(L.win), ok(L.macArm), ok(L.macIntel)]);
+  const [w, ma, mi, la, ld] = await Promise.all([ok(L.win), ok(L.macArm), ok(L.macIntel), ok(L.linuxApp), ok(L.linuxDeb)]);
   const wire = (btn, url, good, note, msg) => { if (good) { btn.href = url; btn.removeAttribute("aria-disabled"); if (!/^https?:/i.test(url)) btn.setAttribute("download", ""); } else { btn.setAttribute("aria-disabled", "true"); btn.removeAttribute("href"); if (msg) note.textContent = msg; } };
   wire($("#dlWin"), L.win, w, $("#noteWin"), "O instalador para Windows fica disponível aqui em breve.");
   wire($("#dlMacArm"), L.macArm, ma, $("#noteMac"), "");
   wire($("#dlMacIntel"), L.macIntel, mi, $("#noteMac"), "");
   if (!ma && !mi) $("#noteMac").textContent = "Os instaladores para Mac ficam disponíveis aqui em breve.";
-  const mac = os === "mac", recId = mac && (ma || mi) ? "cardMac" : (mac ? "cardMac" : "cardWin");
+  wire($("#dlLinuxApp"), L.linuxApp, la, $("#noteLinux"), ""); wire($("#dlLinuxDeb"), L.linuxDeb, ld, $("#noteLinux"), "");
+  if (!la && !ld) $("#noteLinux").textContent = "Os instaladores para Linux ficam disponíveis aqui a partir da Beta 3.14.";
+  const mac = os === "mac", linux = os === "linux", recId = mac ? "cardMac" : linux ? "cardLinux" : "cardWin";
   $("#" + recId).classList.add("rec"); $("#" + recId).querySelector(".rb").hidden = false;
   const hero = $("#heroDl"), lbl = $("#heroDlLabel");
   if (mac) {
@@ -1503,6 +1519,7 @@ async function setupDownloads() {
     }
     if (url) { hero.href = url; lbl.textContent = chip === "arm" ? "Baixar para Mac (chip Apple)" : "Baixar para Mac (Intel)"; }
   }
+  else if (linux) { lbl.textContent = "Baixar para Linux"; hero.href = la ? L.linuxApp : "#download"; }
   else { lbl.textContent = "Baixar para Windows"; if (w) { hero.href = L.win; if (!/^https?:/i.test(L.win)) hero.setAttribute("download", ""); } else hero.href = "#download"; }
 }
 setupDownloads();
