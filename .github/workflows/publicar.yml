@@ -107,6 +107,24 @@ jobs:
           path: dist/*.exe
           retention-days: 3
 
+      # Microsoft Store: o mesmo programa em pacote .appx (sem assinatura: a Microsoft assina-o ao publicar na Store).
+      # Não vai para as Releases: descarrega-se em Actions › esta execução › «microsoft-store» e carrega-se no Partner Center.
+      # A versão do pacote segue scripts/versao-store.js (1.0.0-beta.3.13 → 0.3.13.0). Se falhar, a publicação normal não para.
+      - name: Pacote da Microsoft Store (.appx)
+        continue-on-error: true
+        shell: bash
+        run: |
+          export APPX_VERSION=$(node scripts/versao-store.js)
+          echo "Versão do pacote da Store: $APPX_VERSION"
+          npx electron-builder --win appx --x64 --publish never
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: microsoft-store
+          path: dist/*.appx
+          retention-days: 30
+
   # Mac: os dois .dmg (chip Apple e Intel) vão para a mesma Release. O programa no Mac lê as Releases (updateRepo),
   # baixa o .dmg certo e troca a app sozinho (electron/updater.js).
   mac:
