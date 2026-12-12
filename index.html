@@ -1373,13 +1373,15 @@ setInterval(() => { const d = new Date(); $("#monClock").textContent = d.toLocal
     ["user", "Um perfil por ministério", "Jovens, culto de domingo, outra igreja: cada perfil com os seus temas, fundos, mídia e layouts, sem misturar. Músicas e Bíblias ficam comuns."],
     ["folder", "Coleções e Favoritos na Mídia", "Junte vídeos e imagens em pastas suas (a conferência, o Natal) e marque as favoritas com a estrela. Procure e ordene por nome, data, tipo ou tamanho."],
     ["pen", "Mude o nome sem medo", "Renomeie um ficheiro no programa ou no Explorador: programações, anúncios, macros e o logo que o usavam acompanham o nome novo."],
+    ["import", "Bíblias de outros programas", "Traga as Bíblias livres do ProPresenter (.rvbible) e do EasyWorship (.ewb), além do XML e das versões grátis com um clique."],
+    ["globe", "Refrão, Chorus, Coro…", "Os nomes das partes da música aparecem na língua que escolher, no ecrã, no palco e no celular. A letra não muda."],
     ["tv", "TVs smart antigas também", "A saída em link abre até em TVs com navegador antigo, como as Hisense VIDAA: a TV do saguão mostra anúncios e slides sem cabo nem computador extra."]
   ];
   const card = ([ic, t, d]) => `<article class="card rise"><div class="txt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[ic]}</svg></span><h4>${t}</h4><p>${d}</p></div></article>`;
   const M = [
     ["plus", "Crie camadas novas", "Além das oito, acrescente camadas de Conteúdo (uma coisa de cada vez, como a Mídia) ou de Adereços (vários itens ligados ao mesmo tempo). Arraste para mudar a ordem."],
     ["send", "Mande para a camada que quiser", "Botão direito em qualquer música, versículo, slide, vídeo, fundo ou câmera: «Enviar para a camada». Cada tipo de conteúdo pode ter a sua camada padrão."],
-    ["outs", "Cada saída, as suas camadas", "O saguão só com Anúncios, o OBS só com Slide e Mensagens, o telão com tudo. Escolhe-se por saída, e quantas saídas quiser."],
+    ["outs", "Cada saída, as suas camadas", "O saguão só com Anúncios, o OBS só com Slide e Alertas, o telão com tudo. Escolhe-se por saída, e quantas saídas quiser."],
     ["mix", "Mesa de mistura", "Opacidade, solo, brilho, contraste, saturação, tom, desfoque e 10 modos de mistura em cada camada. Guarde «looks» e chame-os por MIDI, Companion ou na programação."],
     ["chan", "Canais: um conteúdo em cada superfície", "A letra no telão, um vídeo nas colunas, a câmera numa lateral. Mude tudo ao mesmo tempo com uma Cena. E uma macro troca o tema da projeção, o da transmissão e o layout do palco num só clique."],
     ["list", "A programação lembra tudo", "Cada item da programação guarda a camada e o look com que sai, e pode mudar vários canais de uma vez."],
