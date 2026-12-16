@@ -79,7 +79,8 @@ jobs:
             p.version = v;
             const teste = v.includes('-');
             const [owner, repo] = process.env.DESTINO.split('/');
-            p.build.publish = [{ provider: 'github', owner, repo, releaseType: teste ? 'prerelease' : 'release' }];
+            // a Release nasce como rascunho: só fica pública no fim (job «publicar»), com Windows, Linux e Mac lá dentro
+            p.build.publish = [{ provider: 'github', owner, repo, releaseType: 'draft' }];
             if (process.env.NOTAS) p.build.releaseInfo = { releaseNotes: process.env.NOTAS };
             fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
             console.log('Versão ' + v + (teste ? ' (pre-release)' : '') + ' para ' + owner + '/' + repo);
@@ -256,3 +257,35 @@ jobs:
           name: instalador-mac
           path: dist/*.dmg
           retention-days: 3
+
+  # Só aqui a Release fica pública: com os instaladores de Windows, Linux e Mac já lá dentro. Antes ficava pública logo
+  # depois do Windows e, durante 10 a 25 minutos (ou para sempre, se o Mac ou o Linux falhassem), o site mostrava Mac e
+  # Linux «em breve» e os AppImage davam erro ao procurar a atualização.
+  publicar:
+    needs: [windows, linux, mac]
+    if: ${{ github.event.inputs.so_testar != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tornar a Release pública
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ needs.windows.outputs.versao }}
+        run: |
+          case "$VERSAO" in *-*) PRE=--prerelease ;; *) PRE=--prerelease=false ;; esac
+          gh release edit "v$VERSAO" --repo "$DESTINO" --draft=false $PRE
+          gh release view "v$VERSAO" --repo "$DESTINO" --json assets --jq '.assets[].name'
+
+      # cópia da lista de versões para o site usar quando a API do GitHub não responde (limite de pedidos por IP)
+      - uses: actions/checkout@v4
+        continue-on-error: true
+      - name: Atualizar releases.json (site)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$DESTINO/releases?per_page=30" --jq '[.[] | select(.draft | not) | {tag_name, published_at, prerelease, body, assets: [.assets[] | {name, browser_download_url}]}]' > releases.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases.json
+          git diff --cached --quiet || { git commit -m "Site: lista de versões atualizada"; git push; }
+

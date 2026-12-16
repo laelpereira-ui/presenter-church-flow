@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Presenter Flow</title>
-<meta name="description" content="Software de projeção para igrejas e eventos. Letras, Bíblia, cifra no palco, video mapping, painel LED, videowall de TVs, remote, OBS e NDI. Gratuito, sem anúncios e completo para sempre. Windows e Mac.">
+<meta name="description" content="Software de projeção para igrejas e eventos. Letras, Bíblia, cifra no palco, video mapping, painel LED, videowall de TVs, remote, OBS e NDI. Gratuito, sem anúncios e completo para sempre. Windows, Mac e Linux.">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -556,7 +556,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
         Experimentar aqui
       </a>
     </div>
-    <div class="trust"><span>Grátis para sempre</span><span>Zero anúncios</span><span>Sem conta</span><span>Windows e Mac</span></div>
+    <div class="trust"><span>Grátis para sempre</span><span>Zero anúncios</span><span>Sem conta</span><span>Windows, Mac e Linux</span></div>
 
     <div class="hero-stage">
       <div class="hero-glow" aria-hidden="true"></div>
@@ -965,7 +965,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
             <a class="btn btn-glass" id="dlLinuxDeb" href="#download"><span class="bs"><span>.deb</span><small>Ubuntu, Debian, Mint</small></span></a>
           </div>
           <p class="dl-note" id="noteLinux" aria-live="polite"></p>
-          <p class="dl-tip">AppImage: botão direito › Propriedades › Permissões › <b>Permitir execução do arquivo como um programa</b>, e abra com duplo clique.</p>
+          <p class="dl-tip">AppImage: botão direito › Propriedades › Permissões › <b>Permitir execução do arquivo como um programa</b>, e abra com duplo clique. No Ubuntu 22.04 ou mais recente, se não abrir, instale o <b>libfuse2</b> (<code>sudo apt install libfuse2</code>) ou use o .deb.</p>
         </div>
       </div>
       <div class="dl-more">
@@ -1476,9 +1476,11 @@ async function exists(url) { if (!url) return false; try { const r = await fetch
 async function githubReleases() {
   if (!CONFIG.repo) return null;
   try {
-    const r = await fetch(`https://api.github.com/repos/${CONFIG.repo}/releases?per_page=30`, { headers: { Accept: "application/vnd.github+json" } });
-    if (!r.ok) return null;
-    const list = (await r.json()).filter(x => !x.draft);
+    let raw = null;
+    try { const r = await fetch(`https://api.github.com/repos/${CONFIG.repo}/releases?per_page=30`, { headers: { Accept: "application/vnd.github+json" } }); if (r.ok) raw = await r.json(); } catch { }
+    // o GitHub não respondeu (limite de pedidos por IP, rede bloqueada): usa a cópia gravada ao publicar cada versão
+    if (!Array.isArray(raw)) { const r2 = await fetch("releases.json", { cache: "no-cache" }); if (!r2.ok) return null; raw = await r2.json(); }
+    const list = raw.filter(x => !x.draft);
     const out = list.map(x => {
       const a = (x.assets || []).filter(f => !/blockmap|\.yml$/i.test(f.name));
       const pick = re => (a.find(f => re.test(f.name)) || {}).browser_download_url || null;
@@ -1488,13 +1490,15 @@ async function githubReleases() {
     if (!out.length) return null;
     // a versão principal é a final mais recente; enquanto não houver nenhuma final, é a de teste (alpha/beta) mais recente
     const main = out.find(x => !x.test) || out[0];
+    // um instalador que ainda não está na versão mais recente: vale o da versão anterior que o tem (nunca «em breve»)
+    for (const k of ["win", "macArm", "macIntel", "linuxApp", "linuxDeb"]) if (!main[k]) { const prev = out.find(x => x !== main && x[k]); if (prev) { main[k] = prev[k]; (main.older = main.older || {})[k] = prev.version; } }
     return [main, ...out.filter(x => x !== main)];
   } catch { return null; }
 }
 async function setupDownloads() {
   const gh = await githubReleases();
   const rel = gh || CONFIG.releases, L = rel[0];
-  if (gh && !L.notes.length) L.notes = CONFIG.releases[0].notes;
+  if (gh && !L.notes.length && L.version === CONFIG.releases[0].version) L.notes = CONFIG.releases[0].notes; // (uma versão sem notas não mostra as novidades de outra)
   const nice = v => { const m = /^(\d+\.\d+\.\d+)-beta\.(\d+(?:\.\d+)?)$/.exec(v); return m ? "Beta " + (parseFloat(m[2]) > 1 ? m[2] : m[1]) : "v" + v; };
   const tag = v => /-beta/.test(v) ? "beta" : "teste"; // versões beta aparecem como «beta»; alpha/rc como «teste»
   $("#dlVer").textContent = nice(L.version); $("#dlDate").textContent = (L.date ? fmtDate(L.date) : "") + (L.test ? " · versão " + tag(L.version) + ": pode ter falhas" : "");
@@ -1511,6 +1515,7 @@ async function setupDownloads() {
   if (!ma && !mi) $("#noteMac").textContent = "Os instaladores para Mac ficam disponíveis aqui em breve.";
   wire($("#dlLinuxApp"), L.linuxApp, la, $("#noteLinux"), ""); wire($("#dlLinuxDeb"), L.linuxDeb, ld, $("#noteLinux"), "");
   if (!la && !ld) $("#noteLinux").textContent = "Os instaladores para Linux ficam disponíveis aqui a partir da Beta 3.14.";
+  if (L.older) { const o = L.older, msg = v => "Por agora é a " + nice(v) + "; a versão nova chega em breve."; if (o.win) $("#noteWin").textContent = msg(o.win); if (o.macArm || o.macIntel) $("#noteMac").textContent = msg(o.macArm || o.macIntel); if (o.linuxApp || o.linuxDeb) $("#noteLinux").textContent = msg(o.linuxApp || o.linuxDeb); }
   const mac = os === "mac", linux = os === "linux", recId = mac ? "cardMac" : linux ? "cardLinux" : "cardWin";
   $("#" + recId).classList.add("rec"); $("#" + recId).querySelector(".rb").hidden = false;
   const hero = $("#heroDl"), lbl = $("#heroDlLabel");
@@ -1524,6 +1529,7 @@ async function setupDownloads() {
     if (url) { hero.href = url; lbl.textContent = chip === "arm" ? "Baixar para Mac (chip Apple)" : "Baixar para Mac (Intel)"; }
   }
   else if (linux) { lbl.textContent = "Baixar para Linux"; hero.href = la ? L.linuxApp : "#download"; }
+  else if (/android/i.test(navigator.userAgent)) { lbl.textContent = "Ver os instaladores (Windows, Mac, Linux)"; hero.href = "#download"; } // no celular não se baixa o .exe
   else { lbl.textContent = "Baixar para Windows"; if (w) { hero.href = L.win; if (!/^https?:/i.test(L.win)) hero.setAttribute("download", ""); } else hero.href = "#download"; }
 }
 setupDownloads();
