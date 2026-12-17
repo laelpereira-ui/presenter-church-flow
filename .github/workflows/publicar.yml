@@ -248,7 +248,12 @@ jobs:
           NOTAS: ${{ github.event.inputs.notas }}
         run: |
           printf '%s\n' "$NOTAS" | tr ';' '\n' | sed 's/^ *//; s/^/- /' > notas.md
-          gh release edit "v$VERSAO" --repo "$DESTINO" --notes-file notas.md
+          # (o GitHub às vezes responde «HTTP 500» de passagem: tenta mais vezes antes de desistir)
+          for try in 1 2 3 4 5; do
+            gh release edit "v$VERSAO" --repo "$DESTINO" --notes-file notas.md && exit 0
+            echo "::warning::as notas da versão falharam (tentativa $try) — a tentar de novo"; sleep $((try * 10))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         if: ${{ github.event.inputs.so_testar == 'true' }}
