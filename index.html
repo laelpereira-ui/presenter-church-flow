@@ -1497,6 +1497,11 @@ async function githubReleases() {
       return { version: x.tag_name.replace(/^v/i, ""), date: (x.published_at || "").slice(0, 10), win: pick(/\.exe$/i), macArm: pick(/arm64\.dmg$/i), macIntel: pick(/x64\.dmg$/i), linuxApp: pick(/\.AppImage$/i), linuxDeb: pick(/\.deb$/i), notes, test: !!x.prerelease, remote: true };
     }).filter(x => x.win || x.macArm || x.macIntel || x.linuxApp);
     if (!out.length) return null;
+    // pela ordem das versões (a mais nova primeiro): a lista do GitHub nem sempre vem por ordem — duas versões publicadas no
+    // mesmo dia vêm pela ordem do nome, e «4.10» fica atrás de «4.9»
+    const ver = v => { const [m, p] = String(v).split("-"); return [...m.split(".").map(Number), p ? 0 : 1, ...(p ? p.split(".").map(x => isNaN(x) ? x : Number(x)) : [])]; };
+    const cmp = (a, b) => { const A = ver(a), B = ver(b); for (let i = 0; i < Math.max(A.length, B.length); i++) { const x = A[i], y = B[i]; if (x === y) continue; if (x === undefined) return -1; if (y === undefined) return 1; if (typeof x === typeof y) return x < y ? -1 : 1; return typeof x === "number" ? -1 : 1; } return 0; };
+    out.sort((a, b) => cmp(b.version, a.version));
     // a versão principal é a final mais recente; enquanto não houver nenhuma final, é a de teste (alpha/beta) mais recente
     const main = out.find(x => !x.test) || out[0];
     // um instalador que ainda não está na versão mais recente: vale o da versão anterior que o tem (nunca «em breve»)
