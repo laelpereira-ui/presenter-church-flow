@@ -306,6 +306,11 @@ section{position:relative;scroll-margin-top:84px}
 .ndi text{fill:#dbe1ff}
 .ndi .hubt{fill:#2a1700;font-weight:700}
 .esc-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.novo-pill{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-size:14.5px;padding:7px 14px 7px 7px;border-radius:999px;background:var(--glass);border:1px solid var(--line-2);transition:background .2s}
+.novo-pill:hover{background:var(--glass-2)}
+.novo-pill b,.ia-card .novo{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--grad);color:#fff}
+.ia-card{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));box-shadow:0 0 60px -28px var(--gold)}
+.ia-card .eyebrow .novo{margin-left:4px}
 /* Púlpito: ilustração (tablet do pregador → telão), feita em HTML/CSS */
 .pul-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 .pul-card .txt{padding:34px 30px 18px}
@@ -527,6 +532,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
     <div class="bar">
       <a class="brand" href="#top"><img src="img/icon.png" alt=""><span><i>Presenter</i> Flow</span></a>
       <nav class="nav-links" aria-label="Secções">
+        <a href="#ouvir-traduzir">Ouvir e traduzir</a>
         <a href="#experimente">Experimente</a>
         <a href="#destaques">Destaques</a>
         <a href="#recursos">Recursos</a>
@@ -544,6 +550,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
 <section class="hero">
   <div class="gridlines" aria-hidden="true"></div>
   <div class="wrap">
+    <a class="novo-pill" href="#ouvir-traduzir"><b>Novo</b><span>Ouve o pregador e traduz a pregação para os celulares →</span></a>
     <h1>Projeção de igreja <span class="grad-text">em outro nível.</span></h1>
     <p class="lede">Letras, Bíblia, vídeos, fundos animados, várias telas, palco com cifra, video mapping e transmissão. Num só programa, gratuito e completo para sempre.</p>
     <div class="ctas">
@@ -579,6 +586,47 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
   <div class="mq-row" id="mq1"></div>
   <div class="mq-row rev" id="mq2"></div>
 </div>
+
+<!-- ================= OUVIR E TRADUZIR (novo, em destaque — pedido do responsável) ================= -->
+<section class="sec" id="ouvir-traduzir" aria-labelledby="iaTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Novo · durante a pregação</p>
+      <h2 id="iaTitle">O programa ouve o pregador. <span class="grad-text">E traduz para quem visita.</span></h2>
+      <p class="lede">Duas funções que trabalham sozinhas enquanto o pregador fala, neste computador: sem internet durante o culto, sem contas e sem custos.</p>
+    </div>
+    <div class="bento">
+      <article class="card c-6 rise esc-card ia-card" id="ouvir-pregador">
+        <div class="txt">
+          <p class="eyebrow">🎙 Ouvir o pregador <span class="novo">Novo</span></p>
+          <h3>Ele diz «João 3:16». <span class="grad-text">O versículo fica pronto.</span></h3>
+          <p>O programa ouve o som da mesa e, quando o pregador diz uma referência bíblica — ou cita um versículo de cor —, aparece um cartão para pôr a passagem no ar com um clique. Com a leitura no ar, o versículo seguinte avança sozinho.</p>
+          <div class="esc-cta"><a class="btn btn-primary" href="#download"><span>Baixar grátis</span></a><span class="esc-opt">Botão 🎙 Ouvir na barra de cima. O motor de fala instala-se no primeiro clique.</span></div>
+        </div>
+        <ul class="esc-list">
+          <li><i>✝</i><span>Referências ditas em português, inglês ou espanhol<small>«João capítulo 3, versículo 16», «Romanos 8», «John 3:16»… O cartão aparece logo que a referência é dita.</small></span></li>
+          <li><i>❝</i><span>Versículos citados de cor<small>Reconhece a passagem pelas palavras, mesmo com pausas, em todas as Bíblias instaladas.</small></span></li>
+          <li><i>↓</i><span>Acompanha a leitura<small>Com a passagem no ar, o versículo seguinte aparece umas 2 ou 3 palavras antes de o pregador acabar o anterior.</small></span></li>
+          <li><i>🎚</i><span>Som da mesa ou do OBS<small>Entende mesmo com música de fundo e sobe sozinho o volume quando o som chega baixo.</small></span></li>
+        </ul>
+      </article>
+      <article class="card c-6 rise esc-card ia-card" id="traducao-celulares">
+        <div class="txt">
+          <p class="eyebrow">🌐 Tradução para celulares <span class="novo">Novo</span></p>
+          <h3>Quem visita ouve a pregação <span class="grad-text">na sua língua.</span></h3>
+          <p>A pregação traduzida para inglês, francês e espanhol, com voz natural que acompanha a entoação do pregador. A pessoa lê um QR com o celular, escolhe a língua e ouve com fones — ou lê o texto.</p>
+          <div class="esc-cta"><a class="btn btn-primary" href="#download"><span>Baixar grátis</span></a><span class="esc-opt">Botão 🌐 Tradução na barra de cima (ou botão direito no 🎙). Instala-se no primeiro uso.</span></div>
+        </div>
+        <ul class="esc-list">
+          <li><i>🎧</i><span>Ouvir, ouvir e ler, ou só ler<small>Pode bloquear o celular. O texto aparece ao mesmo tempo que a voz.</small></span></li>
+          <li><i>📶</i><span>No Wi-Fi da igreja ou pela internet<small>Um segundo QR para quem está com dados móveis (5G), grátis e sem conta.</small></span></li>
+          <li><i>🗣</i><span>Voz natural, no ritmo do pregador<small>Vozes de homem e de mulher, mais forte ou mais baixa como o pregador fala.</small></span></li>
+          <li><i>🖥</i><span>Tudo no computador<small>Sem custos por minuto nem contas. Com placa gráfica fica mais rápida — e a projeção vem sempre primeiro.</small></span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
 
 <!-- ================= DEMO ================= -->
 <section class="sec" id="experimente" aria-labelledby="demoTitle">
