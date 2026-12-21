@@ -7,10 +7,11 @@
 # repositório): um «fine-grained token» do GitHub com acesso SÓ ao repositório presenter-church-flow-app e a permissão
 # «Contents: Read-only». Publicar as Releases usa a chave automática deste repositório (não precisa de mais nada).
 #
-# Como usar: separador "Actions" › "Publicar versão" › "Run workflow" › escreva a versão (ex.: 0.2.0-alpha.13) e as
+# Como usar: separador "Actions" › "Publicar versão" › "Run workflow" › escreva a versão (ex.: 1.0.0-beta.6.2) e as
 # novidades separadas por «;». Com «Só testar» marcado, gera os instaladores mas NÃO publica nada (para experimentar).
-# Versões alpha/beta ficam como «Pre-release» e só as recebem as cópias de teste; uma versão final (ex.: 1.0.0) chega a todos.
-# Cada número só se publica uma vez: o seguinte tem de ser maior (alpha.12 → alpha.13 → … → beta.1 → 1.0.0).
+# Versões beta ficam como «Pre-release» e só as recebem as cópias de teste; uma versão final (ex.: 1.0.0) chega a todos.
+# Só beta ou final: alpha e rc são recusadas (o atualizador das cópias instaladas, que são beta, salta-as).
+# Cada número só se publica uma vez: o seguinte tem de ser maior (beta.6.1 → beta.6.2 → … → 1.0.0).
 #
 # Segurança: só quem pode escrever neste repositório consegue correr isto (workflow_dispatch); o código privado só existe
 # na máquina temporária do GitHub durante a geração. Os registos (logs) são públicos mas não mostram o código.
@@ -20,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       versao:
-        description: "Número da versão nova (ex.: 0.2.0-alpha.13) — tem de ser maior que a anterior"
+        description: "Número da versão nova (ex.: 1.0.0-beta.6.2; só beta ou final) — tem de ser maior que a anterior"
         required: true
       notas:
         description: "O que mudou, separado por ; (aparece no programa antes de atualizar e no site)"
@@ -75,7 +76,9 @@ jobs:
             const fs = require('fs');
             const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
             const v = String(process.env.VERSAO || '').trim().replace(/^v/, '');
-            if (!/^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+(\.\d+)?)?$/.test(v)) { console.error('Versão inválida: ' + v + ' (ex.: 0.2.0-alpha.13, 1.0.0-beta.3.1 ou 1.0.0)'); process.exit(1); }
+            // (só beta ou final: as cópias instaladas são beta e o atualizador — electron-updater — salta as alpha e as rc; quem
+            // ficasse numa rc nunca recebia a versão final. Revisão do programa inteiro, dez. 2026)
+            if (!/^\d+\.\d+\.\d+(-beta\.\d+(\.\d+)?)?$/.test(v)) { console.error('Versão inválida: ' + v + ' (ex.: 1.0.0-beta.6.2 ou 1.0.0 — só beta ou final: as cópias instaladas não recebem alpha nem rc)'); process.exit(1); }
             p.version = v;
             const teste = v.includes('-');
             const [owner, repo] = process.env.DESTINO.split('/');
