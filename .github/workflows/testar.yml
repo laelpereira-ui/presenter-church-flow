@@ -1,0 +1,63 @@
+# Corre os testes do Presenter Flow em computadores Windows, Mac e Linux verdadeiros (aqui os minutos do GitHub Actions são
+# grátis e sem limite). Corre sozinho em cada «Publicar versão»: se falhar, a versão não fica pública. Também se pode pedir
+# à parte: Actions › «Testar» › Run workflow (por omissão, o código mais recente).
+#
+# O código do programa é privado: vem com o segredo APP_CODE_TOKEN (ver publicar.yml) e só existe na máquina temporária. Os
+# registos são públicos, por isso só mostram quantos testes passaram e o nome dos que falharam (testes/partes.js --resumo).
+# O teste do programa vai dividido em três partes, uma por máquina. Uma parte que falhe repete-se uma vez: as máquinas do
+# GitHub são lentas e às vezes engasgam; o que falhar duas vezes seguidas é para corrigir.
+name: Testar
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Que código testar (vazio = o mais recente)"
+        required: false
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: false
+    secrets:
+      APP_CODE_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        parte: [1, 2, 3]
+    name: ${{ matrix.os }} ${{ matrix.parte }}/3
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: laelpereira-ui/presenter-church-flow-app
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar componentes
+        run: npm install --no-audit --no-fund
+
+      - name: Testes do servidor
+        if: ${{ matrix.parte == 1 }}
+        shell: bash
+        run: node testes/partes.js servidor 1/1 --resumo || { echo "::warning::houve falhas; a repetir"; node testes/partes.js servidor 1/1 --resumo; }
+
+      - name: Teste do programa
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: node testes/partes.js app ${{ matrix.parte }}/3 --resumo || { echo "::warning::houve falhas; a repetir"; node testes/partes.js app ${{ matrix.parte }}/3 --resumo; }
