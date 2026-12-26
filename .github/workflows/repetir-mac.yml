@@ -1,7 +1,7 @@
-# Quando a publicação («Publicar versão») acaba sem sucesso só porque o trabalho do Mac nunca chegou a ter uma máquina
+# Quando a publicação («Publicar versão») acaba sem sucesso só porque um trabalho do Mac nunca chegou a ter uma máquina
 # (o GitHub às vezes não tem Macs livres e cancela-o ao fim de ~15 min, sem ter começado), volta a correr as partes que
-# falharam — o Mac e o passo final que torna a Release pública. Windows e Linux não se repetem.
-# Até 3 tentativas a mais. Um erro a sério (o Mac começou e falhou a gerar o .dmg) NÃO se repete: tem de ser visto.
+# falharam — o Mac (instaladores ou testes) e o passo final que torna a Release pública. O resto não se repete.
+# Até 3 tentativas a mais. Um erro a sério (o trabalho começou e falhou) NÃO se repete: tem de ser visto.
 name: Repetir o Mac quando fica sem máquina
 
 on:
@@ -25,12 +25,13 @@ jobs:
           RUN: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          jobs=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100")
-          mac=$(echo "$jobs" | jq -c '.jobs[] | select(.name == "mac") | {c: .conclusion, n: ([.steps[]? | select(.conclusion != null and .conclusion != "skipped")] | length)}')
-          outros=$(echo "$jobs" | jq -r '[.jobs[] | select(.name != "mac" and .name != "publicar") | .conclusion] | all(. == "success")')
-          echo "Mac: $mac · Windows e Linux bem: $outros"
-          # só se o Mac não chegou a correr nenhum passo (sem máquina) e o resto correu bem
-          if [ "$outros" = "true" ] && echo "$mac" | jq -e '(.c == "cancelled" or .c == "failure") and .n == 0' >/dev/null; then
+          # os trabalhos que não correram bem (os «skipped» só ficaram à espera de outro), com quantos passos chegaram a dar
+          maus=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq '[.jobs[]
+            | select(.conclusion != "success" and .conclusion != "skipped")
+            | {nome: .name, fim: .conclusion, passos: ([.steps[]? | select(.conclusion != null and .conclusion != "skipped")] | length)}]')
+          echo "Não correram bem: $maus"
+          # só se foram todos de Mac («mac», «testes / macos-latest 2/3»…) e nenhum chegou a começar
+          if echo "$maus" | jq -e 'length > 0 and all((.nome | test("(^| )mac")) and (.fim == "cancelled" or .fim == "failure") and .passos == 0)' >/dev/null; then
             echo "O Mac ficou sem máquina: a repetir (tentativa $((ATTEMPT + 1)))"
             gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
           else

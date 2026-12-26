@@ -7,11 +7,19 @@
 # repositório): um «fine-grained token» do GitHub com acesso SÓ ao repositório presenter-church-flow-app e a permissão
 # «Contents: Read-only». Publicar as Releases usa a chave automática deste repositório (não precisa de mais nada).
 #
-# Como usar: separador "Actions" › "Publicar versão" › "Run workflow" › escreva a versão (ex.: 1.0.0-beta.6.2) e as
-# novidades separadas por «;». Com «Só testar» marcado, gera os instaladores mas NÃO publica nada (para experimentar).
+# Como usar: separador "Actions" › "Publicar versão" › "Run workflow" › escreva a versão (ex.: 1.0.0-beta.6.4) e as
+# novidades separadas por «;». Com «Só testar» marcado, faz tudo (instaladores, testes, conferência) mas NÃO publica nada.
 # Versões beta ficam como «Pre-release» e só as recebem as cópias de teste; uma versão final (ex.: 1.0.0) chega a todos.
 # Só beta ou final: alpha e rc são recusadas (o atualizador das cópias instaladas, que são beta, salta-as).
 # Cada número só se publica uma vez: o seguinte tem de ser maior (beta.6.1 → beta.6.2 → … → 1.0.0).
+#
+# Por onde passa (dez. 2026):
+#   preparar   confere o número (válido, maior, e que o GitHub o vai mostrar em primeiro: é para a primeira versão da lista
+#              que as cópias instaladas se atualizam), fixa o código a usar e cria o rascunho da Release;
+#   windows, linux, mac   geram os instaladores ao mesmo tempo, todos do mesmo código, e juntam-nos ao rascunho;
+#   testes     os testes do programa nos três sistemas (testar.yml), também ao mesmo tempo;
+#   publicar   só se tudo correu bem: confere tamanhos e somas, torna a Release pública e vê-a como a vê uma igreja.
+# As contas estão em scripts/publicar.js, no repositório do código, com testes.
 #
 # Segurança: só quem pode escrever neste repositório consegue correr isto (workflow_dispatch); o código privado só existe
 # na máquina temporária do GitHub durante a geração. Os registos (logs) são públicos mas não mostram o código.
@@ -21,31 +29,41 @@ on:
   workflow_dispatch:
     inputs:
       versao:
-        description: "Número da versão nova (ex.: 1.0.0-beta.6.2; só beta ou final) — tem de ser maior que a anterior"
+        description: "Número da versão nova (ex.: 1.0.0-beta.6.4; só beta ou final) — tem de ser maior que a anterior"
         required: true
       notas:
         description: "O que mudou, separado por ; (aparece no programa antes de atualizar e no site)"
         required: false
       so_testar:
-        description: "Só testar: gerar os instaladores sem publicar"
+        description: "Só testar: gerar e conferir os instaladores sem publicar"
+        type: boolean
+        default: false
+      sem_testes:
+        description: "Urgência: publicar mesmo que os testes automáticos falhem"
         type: boolean
         default: false
 
 permissions:
   contents: write # criar a Release e juntar-lhe os instaladores (só neste repositório)
 
+# uma publicação de cada vez: a segunda espera que a primeira acabe
+concurrency:
+  group: publicar-versao
+  cancel-in-progress: false
+
 env:
   CODIGO: laelpereira-ui/presenter-church-flow-app # repositório privado com o código
   DESTINO: ${{ github.repository }}                 # este repositório público (Releases que o site e o programa leem)
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  preparar:
+    runs-on: ubuntu-latest
     outputs:
       versao: ${{ steps.versao.outputs.versao }}
+      ultima: ${{ steps.versao.outputs.ultima }}
+      commit: ${{ steps.versao.outputs.commit }}
     steps:
       - name: Confirmar o segredo APP_CODE_TOKEN
-        shell: bash
         env:
           T: ${{ secrets.APP_CODE_TOKEN }}
         run: |
@@ -65,51 +83,98 @@ jobs:
         with:
           node-version: 22
 
-      - name: Preparar versão e destino da publicação
+      - name: Conferir o número da versão
         id: versao
-        shell: bash
         env:
-          VERSAO: ${{ github.event.inputs.versao }}
-          NOTAS: ${{ github.event.inputs.notas }}
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+          SO_TESTAR: ${{ inputs.so_testar }}
         run: |
-          node -e "
-            const fs = require('fs');
-            const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            const v = String(process.env.VERSAO || '').trim().replace(/^v/, '');
-            // (só beta ou final: as cópias instaladas são beta e o atualizador — electron-updater — salta as alpha e as rc; quem
-            // ficasse numa rc nunca recebia a versão final. Revisão do programa inteiro, dez. 2026)
-            if (!/^\d+\.\d+\.\d+(-beta\.\d+(\.\d+)?)?$/.test(v)) { console.error('Versão inválida: ' + v + ' (ex.: 1.0.0-beta.6.2 ou 1.0.0 — só beta ou final: as cópias instaladas não recebem alpha nem rc)'); process.exit(1); }
-            p.version = v;
-            const teste = v.includes('-');
-            const [owner, repo] = process.env.DESTINO.split('/');
-            // a Release nasce como rascunho: só fica pública no fim (job «publicar»), com Windows, Linux e Mac lá dentro
-            p.build.publish = [{ provider: 'github', owner, repo, releaseType: 'draft' }];
-            if (process.env.NOTAS) p.build.releaseInfo = { releaseNotes: process.env.NOTAS };
-            fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
-            console.log('Versão ' + v + (teste ? ' (pre-release)' : '') + ' para ' + owner + '/' + repo);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'versao=' + v + '\n');
-          "
+          node scripts/publicar.js versao
+          # o código a usar em todas as máquinas: assim os três instaladores (e os testes) são sempre do mesmo, mesmo que
+          # entretanto o código mude ou que uma parte se repita mais tarde
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # nasce como rascunho e só fica pública no fim, com Windows, Linux e Mac lá dentro. Um rascunho deixado por uma
+      # tentativa que falhou aproveita-se: cada máquina substitui os ficheiros dela
+      - name: Rascunho da Release, com as novidades
+        if: ${{ !inputs.so_testar }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+          NOTAS: ${{ inputs.notas }}
+        run: |
+          node scripts/publicar.js notas > notas.md
+          case "$VERSAO" in *-*) PRE=--prerelease ;; *) PRE=--prerelease=false ;; esac
+          # (o GitHub às vezes responde «HTTP 500» de passagem: tenta mais vezes antes de desistir)
+          for try in 1 2 3 4 5; do
+            if gh release view "v$VERSAO" --repo "$DESTINO" --json isDraft >/dev/null 2>&1; then
+              gh release edit "v$VERSAO" --repo "$DESTINO" --notes-file notas.md $PRE && exit 0
+            else
+              gh release create "v$VERSAO" --repo "$DESTINO" --draft $PRE --title "$VERSAO" --notes-file notas.md && exit 0
+            fi
+            echo "::warning::o rascunho falhou (tentativa $try) — a tentar de novo"; sleep $((try * 10))
+          done
+          exit 1
+
+  testes:
+    needs: preparar
+    uses: ./.github/workflows/testar.yml
+    with:
+      commit: ${{ needs.preparar.outputs.commit }}
+    secrets:
+      APP_CODE_TOKEN: ${{ secrets.APP_CODE_TOKEN }}
+
+  windows:
+    needs: preparar
+    runs-on: windows-latest
+    env:
+      VERSAO: ${{ needs.preparar.outputs.versao }}
+    steps:
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CODIGO }}
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ needs.preparar.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Versão, atualizações e novidades
+        env:
+          NOTAS: ${{ inputs.notas }}
+        run: node scripts/publicar.js preparar
 
       - name: Instalar componentes
         run: npm install --no-audit --no-fund
 
-      - name: Gerar o instalador (e publicar)
+      - name: Gerar o instalador
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-          SO_TESTAR: ${{ github.event.inputs.so_testar }}
         run: |
           node scripts/minificar.js
           node scripts/preparar-windows.js
-          if [ "$SO_TESTAR" = "true" ]; then P=never; else P=always; fi
-          npx electron-builder --win nsis --x64 --publish $P
+          npx electron-builder --win nsis --x64 --publish never
+
+      - name: Juntar o instalador Windows à Release
+        if: ${{ !inputs.so_testar }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$VERSAO" dist/*.exe dist/*.exe.blockmap dist/latest.yml --repo "$DESTINO" --clobber
 
       - uses: actions/upload-artifact@v4
-        continue-on-error: true
+        if: ${{ inputs.so_testar }}
         with:
           name: instalador-windows
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/*.exe.blockmap
+            dist/latest.yml
           retention-days: 3
 
       # Microsoft Store: o mesmo programa em pacote .appx (sem assinatura: a Microsoft assina-o ao publicar na Store).
@@ -131,34 +196,28 @@ jobs:
           retention-days: 30
 
   # Linux: AppImage (qualquer distribuição; atualiza-se sozinho pelo latest-linux.yml) e .deb (Ubuntu/Debian/Mint).
-  # Vão para a mesma Release, como os .dmg.
   linux:
-    needs: windows
+    needs: preparar
     runs-on: ubuntu-latest
+    env:
+      VERSAO: ${{ needs.preparar.outputs.versao }}
     steps:
       - name: Buscar o código (repositório privado)
         uses: actions/checkout@v4
         with:
           repository: ${{ env.CODIGO }}
           token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ needs.preparar.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Versão e destino das atualizações
+      - name: Versão, atualizações e novidades
         env:
-          VERSAO: ${{ needs.windows.outputs.versao }}
-        run: |
-          node -e "
-            const fs = require('fs');
-            const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            const v = process.env.VERSAO, [owner, repo] = process.env.DESTINO.split('/');
-            p.version = v;
-            p.build.publish = [{ provider: 'github', owner, repo, releaseType: v.includes('-') ? 'prerelease' : 'release' }];
-            fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
-          "
+          NOTAS: ${{ inputs.notas }}
+        run: node scripts/publicar.js preparar
 
       - name: Instalar componentes
         run: npm install --no-audit --no-fund
@@ -171,15 +230,13 @@ jobs:
           npx electron-builder --linux AppImage deb --x64 --publish never
 
       - name: Juntar os instaladores Linux à Release
-        if: ${{ github.event.inputs.so_testar != 'true' }}
+        if: ${{ !inputs.so_testar }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSAO: ${{ needs.windows.outputs.versao }}
         run: gh release upload "v$VERSAO" dist/*.AppImage dist/*.deb dist/latest-linux.yml --repo "$DESTINO" --clobber
 
       - uses: actions/upload-artifact@v4
-        if: ${{ github.event.inputs.so_testar == 'true' }}
-        continue-on-error: true
+        if: ${{ inputs.so_testar }}
         with:
           name: instalador-linux
           path: |
@@ -188,17 +245,20 @@ jobs:
             dist/latest-linux.yml
           retention-days: 3
 
-  # Mac: os dois .dmg (chip Apple e Intel) vão para a mesma Release. O programa no Mac lê as Releases (updateRepo),
-  # baixa o .dmg certo e troca a app sozinho (electron/updater.js).
+  # Mac: os dois .dmg (chip Apple e Intel). O programa no Mac lê as Releases (updateRepo), baixa o .dmg certo e troca a app
+  # sozinho (electron/updater.js).
   mac:
-    needs: windows
+    needs: preparar
     runs-on: macos-latest
+    env:
+      VERSAO: ${{ needs.preparar.outputs.versao }}
     steps:
       - name: Buscar o código (repositório privado)
         uses: actions/checkout@v4
         with:
           repository: ${{ env.CODIGO }}
           token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ needs.preparar.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -209,11 +269,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Versão
-        env:
-          VERSAO: ${{ needs.windows.outputs.versao }}
-        run: |
-          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.VERSAO;p.updateRepo=process.env.DESTINO;fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+      - name: Versão e atualizações
+        run: node scripts/publicar.js preparar
 
       - name: Instalar componentes
         run: npm install --no-audit --no-fund
@@ -237,60 +294,88 @@ jobs:
           done
 
       - name: Juntar os .dmg à Release
-        if: ${{ github.event.inputs.so_testar != 'true' }}
+        if: ${{ !inputs.so_testar }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSAO: ${{ needs.windows.outputs.versao }}
         run: gh release upload "v$VERSAO" dist/*.dmg --repo "$DESTINO" --clobber
 
-      - name: Notas da versão na Release
-        if: ${{ github.event.inputs.so_testar != 'true' && github.event.inputs.notas != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSAO: ${{ needs.windows.outputs.versao }}
-          NOTAS: ${{ github.event.inputs.notas }}
-        run: |
-          printf '%s\n' "$NOTAS" | tr ';' '\n' | sed 's/^ *//; s/^/- /' > notas.md
-          # (o GitHub às vezes responde «HTTP 500» de passagem: tenta mais vezes antes de desistir)
-          for try in 1 2 3 4 5; do
-            gh release edit "v$VERSAO" --repo "$DESTINO" --notes-file notas.md && exit 0
-            echo "::warning::as notas da versão falharam (tentativa $try) — a tentar de novo"; sleep $((try * 10))
-          done
-          exit 1
-
       - uses: actions/upload-artifact@v4
-        if: ${{ github.event.inputs.so_testar == 'true' }}
-        continue-on-error: true
+        if: ${{ inputs.so_testar }}
         with:
           name: instalador-mac
           path: dist/*.dmg
           retention-days: 3
 
-  # Só aqui a Release fica pública: com os instaladores de Windows, Linux e Mac já lá dentro. Antes ficava pública logo
-  # depois do Windows e, durante 10 a 25 minutos (ou para sempre, se o Mac ou o Linux falhassem), o site mostrava Mac e
-  # Linux «em breve» e os AppImage davam erro ao procurar a atualização.
+  # Só aqui a Release fica pública: com os instaladores de Windows, Linux e Mac já lá dentro e conferidos. (Antes ficava
+  # pública logo depois do Windows e, durante 10 a 25 minutos — ou para sempre, se o Mac ou o Linux falhassem —, o site
+  # mostrava Mac e Linux «em breve» e os AppImage davam erro ao procurar a atualização.)
+  # Com «Só testar» faz as mesmas conferências, com os ficheiros desta execução, e não publica nada.
   publicar:
-    needs: [windows, linux, mac]
-    if: ${{ github.event.inputs.so_testar != 'true' }}
+    needs: [preparar, testes, windows, linux, mac]
+    if: >-
+      ${{ !cancelled() && needs.preparar.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success'
+      && needs.mac.result == 'success' && (needs.testes.result == 'success' || inputs.sem_testes) }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSAO: ${{ needs.preparar.outputs.versao }}
     steps:
+      - name: Este repositório (site)
+        uses: actions/checkout@v4
+        with:
+          path: publico
+
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CODIGO }}
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ needs.preparar.outputs.commit }}
+          persist-credentials: false
+          path: codigo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Buscar os ficheiros do rascunho
+        if: ${{ !inputs.so_testar }}
+        run: gh release download "v$VERSAO" --repo "$DESTINO" --dir ficheiros
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.so_testar }}
+        with:
+          pattern: instalador-*
+          path: ficheiros
+          merge-multiple: true
+
+      - name: Conferir os ficheiros (nomes, tamanhos e somas)
+        run: node codigo/scripts/publicar.js ficheiros ficheiros
+
       - name: Tornar a Release pública
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSAO: ${{ needs.windows.outputs.versao }}
+        if: ${{ !inputs.so_testar }}
         run: |
+          # (já está pública: esta parte está a correr outra vez, só para conferir)
+          if [ "$(gh release view "v$VERSAO" --repo "$DESTINO" --json isDraft --jq .isDraft)" = "false" ]; then echo "Já estava pública."; exit 0; fi
           case "$VERSAO" in *-*) PRE=--prerelease ;; *) PRE=--prerelease=false ;; esac
-          gh release edit "v$VERSAO" --repo "$DESTINO" --draft=false $PRE
+          cd publico
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # a etiqueta da versão fica neste commit, que é de hoje: o GitHub ordena as versões pelo dia do commit da etiqueta
+          # (o último do repositório podia ser do dia da versão anterior, e aí contava o nome)
+          git commit -q --allow-empty -m "Versão $VERSAO"
+          ok=0; for try in 1 2 3; do if git push -q origin HEAD:main; then ok=1; break; fi; git pull -q --rebase origin main; done
+          [ $ok = 1 ] || exit 1
+          # outra vez, com o dia de agora (a publicação demora, e pode ter saído outra versão ou mudado o dia)
+          node ../codigo/scripts/publicar.js versao
+          gh release edit "v$VERSAO" --repo "$DESTINO" --draft=false $PRE --target "$(git rev-parse HEAD)"
           gh release view "v$VERSAO" --repo "$DESTINO" --json assets --jq '.assets[].name'
 
       # cópia da lista de versões para o site usar quando a API do GitHub não responde (limite de pedidos por IP)
-      - uses: actions/checkout@v4
-        continue-on-error: true
       - name: Atualizar releases.json (site)
+        if: ${{ !inputs.so_testar }}
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
+          cd publico
           gh api "repos/$DESTINO/releases?per_page=30" --jq '[.[] | select(.draft | not) | {tag_name, published_at, prerelease, body, assets: [.assets[] | {name, browser_download_url}]}]' > releases.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -298,6 +383,12 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Site: lista de versões atualizada"
           # (se o repositório mudou enquanto a publicação corria — ex.: o texto do site —, junta-se a isso e tenta de novo)
-          for try in 1 2 3; do git push && exit 0; git pull --rebase origin main || exit 1; done
+          for try in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase origin main || exit 1; done
           exit 1
 
+      # Se isto falhar, a versão já está pública mas há igrejas que não a recebem: é para ver logo. (Com «Só testar» confere a
+      # última versão pública, para se saber que a conferência funciona.)
+      - name: Conferir como a vê uma igreja
+        env:
+          VERSAO: ${{ inputs.so_testar && needs.preparar.outputs.ultima || needs.preparar.outputs.versao }}
+        run: node codigo/scripts/publicar.js publica
