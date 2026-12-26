@@ -28,6 +28,30 @@ permissions:
   contents: read
 
 jobs:
+  # O que o programa baixa da internet (FFmpeg, modelo de fala, tradutor, vozes, túnel, yt-dlp, Deno) ainda é o que esta versão
+  # conhece? Se algum arquivo foi trocado na origem, quem instalasse não o conseguia baixar: a versão não sai (Natal de 2026).
+  origens:
+    name: o que o programa baixa
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: laelpereira-ui/presenter-church-flow-app
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Os arquivos que o programa baixa são os mesmos?
+        shell: bash
+        run: |
+          if [ -f scripts/motores.js ]; then node scripts/motores.js; else echo "este código ainda não traz a verificação (scripts/motores.js)"; fi
+
   testes:
     strategy:
       fail-fast: false
