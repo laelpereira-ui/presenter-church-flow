@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Presenter Flow</title>
+<title>Presenter Flow: projeção grátis para igrejas</title>
 <meta name="description" content="Software de projeção para igrejas e eventos. Letras, Bíblia, cifra no palco, video mapping, painel LED, videowall de TVs, remote, OBS e NDI. Gratuito, sem anúncios e completo para sempre. Windows, Mac e Linux.">
+<link rel="canonical" href="https://presenterflow.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Presenter Flow">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://presenterflow.com.br/">
+<meta property="og:title" content="Presenter Flow: projeção grátis para igrejas">
+<meta property="og:description" content="Letras, Bíblia, vídeos e tela de palco num só programa. Grátis, sem anúncios, para Windows, Mac e Linux.">
+<meta property="og:image" content="https://presenterflow.com.br/img/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Presenter Flow, programa de projeção grátis para igrejas, com a janela do programa aberta">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,6 +60,7 @@ html,body{height:100%}
 html{overflow:hidden}
 #page{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain;padding:8px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.05) var(--fade-bar,12px),#000 var(--fade-h,98px));mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.05) var(--fade-bar,12px),#000 var(--fade-h,98px))}
 #page::before{content:"";display:block;height:var(--navh,82px)}
+#page:focus{outline:none}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
 img{max-width:100%;display:block;height:auto}
@@ -460,6 +473,15 @@ section{position:relative;scroll-margin-top:84px}
 .dl-note{font-size:14px;color:var(--muted);min-height:1.2em}
 .dl-tip{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line-2);padding-top:12px}
 @media (max-width:760px){.dl-cards{grid-template-columns:1fr}}
+.req{margin-top:16px;padding:24px;position:relative}
+.req h3{font:600 17px/1.2 var(--f-body);letter-spacing:0;margin-bottom:12px}
+.req table{width:100%;border-collapse:collapse;font-size:15px}
+.req th,.req td{text-align:left;vertical-align:top;padding:10px 0;border-top:1px solid var(--line)}
+.req tr:first-child>*{border-top:0}
+.req th{font-weight:600;width:200px;padding-right:20px}
+.req th small{display:block;font:500 11px/1.4 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.req td{color:var(--muted)}
+@media (max-width:620px){.req th,.req td{display:block;width:auto;padding-right:0}.req th{padding-bottom:0}.req td{border-top:0;padding-top:4px}}
 .dl-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;position:relative}
 @media (max-width:760px){.dl-more{grid-template-columns:1fr}}
 .dl-more .panel{padding:24px}
@@ -468,6 +490,7 @@ section{position:relative;scroll-margin-top:84px}
 .old-list{list-style:none;padding:0!important}
 .old-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);color:var(--text)}
 .old-list li:first-child{border-top:0}
+@media (max-width:760px){.old-list{max-height:420px;overflow-y:auto}.old-list li{grid-template-columns:auto minmax(0,1fr);gap:6px 12px}.old-list .links{grid-column:1/-1}}
 .old-list .v{font:600 14px/1 var(--f-mono)}
 .old-list .links{display:flex;gap:10px;font:500 13px/1 var(--f-mono)}
 .old-list .links a{color:var(--gold);text-decoration:none}
@@ -499,6 +522,16 @@ section{position:relative;scroll-margin-top:84px}
 .faq summary::after{content:"+";font:500 24px/1 var(--f-mono);color:var(--gold);transition:transform .25s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{color:var(--muted);margin-top:10px;max-width:64ch}
+.aviso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;max-width:640px}
+.aviso .win{position:relative;display:flex;flex-direction:column;gap:8px;background:#0a5cad;color:#fff;border-radius:6px;padding:18px 16px 14px;font:400 12.5px/1.45 "Segoe UI",var(--f-body);min-height:190px}
+.aviso .win b{font-weight:600;font-size:16px;line-height:1.25;padding-right:26px}
+.aviso .win i{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:#fff;color:#0a3d75;font:700 13px/24px var(--f-body);text-align:center;font-style:normal}
+.aviso .win u{align-self:flex-start;text-underline-offset:3px}
+.aviso .bt{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.aviso .bt em{font-style:normal;border:1px solid rgba(255,255,255,.75);padding:5px 10px}
+.aviso .aqui{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
+.faq .aviso-nota{font-size:13.5px}
+@media (max-width:560px){.aviso{grid-template-columns:1fr}.aviso .win{min-height:0}}
 @media (max-width:860px){.faq{grid-template-columns:1fr}}
 
 /* ---------- CTA final ---------- */
@@ -544,7 +577,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
   </div>
 </header>
 
-<div id="page">
+<div id="page" tabindex="-1">
 <main id="top">
 <!-- ================= HERO ================= -->
 <section class="hero">
@@ -656,7 +689,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
       <div class="demo-side">
         <div class="panel stagebox">
           <div class="box-title"><b>Tela de palco</b><span>Com cifra</span></div>
-          <div class="monitor" aria-live="polite">
+          <div class="monitor">
             <div class="mon-top"><span>Luz Que Não Se Apaga</span><b id="monClock">--:--</b></div>
             <div class="mon-sec" id="monSec">Refrão</div>
             <div class="mon-lyr" id="monLyr"></div>
@@ -709,7 +742,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
 
       <!-- 7. Bíblias -->
       <article class="card c-2 rise">
-        <div class="txt"><h3>Todas as Bíblias que quiser</h3><p>Instale várias versões a partir de arquivos XML, troque com um clique e mostre duas versões ao mesmo tempo. Busque por <kbd>Jo 3:16-18</kbd> ou por palavras.</p></div>
+        <div class="txt"><h3>Todas as Bíblias que quiser</h3><p>29 Bíblias grátis a um clique, em 21 línguas (em português, a Almeida 1911), e as suas a partir de arquivos XML. Troque de versão na hora, mostre duas ao mesmo tempo e busque por <kbd>Jo 3:16-18</kbd> ou por palavras.</p></div>
         <div class="bibles">
           <div class="bx"><b>XML</b><span>Zefania</span></div>
           <div class="bx"><b>XML</b><span>OpenSong</span></div>
@@ -992,7 +1025,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
             <a class="btn btn-glass" id="dlStore" href="https://apps.microsoft.com/detail/9N14W30HT7QZ" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Microsoft Store</span></a>
           </div>
           <p class="dl-note" id="noteWin" aria-live="polite"></p>
-          <p class="dl-tip">Pela <b>Microsoft Store</b> instala sem avisos e atualiza pela Store (as versões novas podem chegar lá alguns dias depois). Com o instalador .exe, se o Windows mostrar «O Windows protegeu o computador», clique em <b>Mais informações</b> e depois em <b>Executar mesmo assim</b>.</p>
+          <p class="dl-tip">Pela <b>Microsoft Store</b> instala sem avisos e atualiza pela Store (as versões novas podem chegar lá alguns dias depois). Com o instalador .exe, se o Windows mostrar «O Windows protegeu o computador», clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b> (<a href="#faq-aviso">veja como é</a>). A versão da Store não baixa vídeos do YouTube.</p>
         </div>
         <div class="dl-card" id="cardMac">
           <span class="rb" hidden>Para o seu computador</span>
@@ -1003,7 +1036,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
             <a class="btn btn-glass" id="dlMacIntel" href="#download"><span class="bs"><span>Intel</span><small>Macs com processador Intel</small></span></a>
           </div>
           <p class="dl-note" id="noteMac" aria-live="polite"></p>
-          <p class="dl-tip">Na primeira vez, tente abrir a app e depois vá a Definições do Sistema › Privacidade e Segurança › <b>Abrir mesmo assim</b> (até ao macOS 14 também serve o botão direito › Abrir). Se o Mac disser que está danificada, no Terminal: <code>xattr -cr "/Applications/Presenter Flow.app"</code></p>
+          <p class="dl-tip">Na primeira vez, tente abrir a app e depois vá a Ajustes do Sistema › Privacidade e Segurança › <b>Abrir mesmo assim</b> (até o macOS 14 também serve o botão direito › Abrir). Se o Mac disser que está danificada, no Terminal: <code>xattr -cr "/Applications/Presenter Flow.app"</code></p>
         </div>
         <div class="dl-card dl-linux" id="cardLinux">
           <span class="rb" hidden>Para o seu computador</span>
@@ -1016,6 +1049,18 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
           <p class="dl-note" id="noteLinux" aria-live="polite"></p>
           <p class="dl-tip">AppImage: botão direito › Propriedades › Permissões › <b>Permitir execução do arquivo como um programa</b>, e abra com duplo clique. No Ubuntu 22.04 ou mais recente, se não abrir, instale o <b>libfuse2</b> (<code>sudo apt install libfuse2</code>) ou use o .deb.</p>
         </div>
+      </div>
+      <div class="panel req" id="requisitos">
+        <h3>O que precisa</h3>
+        <table>
+          <tr><th scope="row">Computador</th><td>Windows 10 ou 11, macOS 10.15 ou mais recente, ou Linux; 64 bits.</td></tr>
+          <tr><th scope="row">Memória</th><td>4 GB, ou 8 GB para trabalhar com folga. O programa usa à volta de 0,5 GB com a projeção aberta.</td></tr>
+          <tr><th scope="row">Disco</th><td>Cerca de 400 MB, mais o espaço dos seus vídeos e imagens.</td></tr>
+          <tr><th scope="row">Telas</th><td>Uma saída livre para o projetor ou a TV (HDMI, DisplayPort ou adaptador USB). Não precisa de uma placa de vídeo especial.</td></tr>
+          <tr><th scope="row">Ouvir o pregador <small>opcional</small></th><td>Mais 500 MB para baixar uma vez e 1,4 GB de memória enquanto está ligado.</td></tr>
+          <tr><th scope="row">Tradução <small>opcional</small></th><td>Mais 2,9 GB para baixar uma vez e um computador com 8 GB de memória (16 GB recomendados). Windows, Linux ou Mac com chip Apple; não funciona em Macs com Intel.</td></tr>
+          <tr><th scope="row">NDI <small>opcional</small></th><td>O <a href="https://ndi.video/tools/" target="_blank" rel="noopener">NDI Tools</a>, gratuito, instalado no mesmo computador.</td></tr>
+        </table>
       </div>
       <div class="dl-more">
         <div class="panel"><h3>O que vem no programa</h3><ul id="notes"></ul></div>
@@ -1066,15 +1111,21 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
     </div>
     <div>
       <details name="faq" open><summary>É mesmo gratuito?</summary><p>Sim. Não há plano pago, período de teste, marca d'água nem anúncios. Todos os recursos vêm no mesmo instalador, e o instalador original pode ser partilhado com outras igrejas.</p></details>
-      <details name="faq"><summary>Preciso de internet durante o culto?</summary><p>Não. O programa roda no seu computador. A internet só é usada para procurar letras, baixar vídeos grátis e verificar atualizações.</p></details>
+      <details name="faq"><summary>Preciso de internet durante o culto?</summary><p>Não. O programa roda no seu computador. A internet serve para buscar o que ainda não está nele: letras, Bíblias e vídeos grátis, vídeos do YouTube, atualizações e os componentes para ouvir o pregador (cerca de 500 MB) e traduzir (cerca de 2,9 GB). Baixe-os antes. Durante o culto, só precisam de internet o app Escala, o Planning Center e o Púlpito, se os usar, e a tradução para quem está fora do Wi-Fi da igreja.</p></details>
+      <details name="faq" id="faq-aviso"><summary>O Windows mostra um aviso azul ao instalar. É normal?</summary><p>É. O Windows mostra-o com programas que ainda não conhece, e este é gratuito e não paga o certificado que evita o aviso. Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>: só acontece ao instalar. Pela <a href="https://apps.microsoft.com/detail/9N14W30HT7QZ" target="_blank" rel="noopener">Microsoft Store</a> o aviso não aparece.</p>
+        <div class="aviso" role="img" aria-label="Desenho do aviso em dois passos. Primeiro: O Windows protegeu o computador, com a ligação Mais informações marcada. Depois: o mesmo aviso com o botão Executar assim mesmo marcado.">
+          <div class="win"><i>1</i><b>O Windows protegeu o computador</b><span>O Microsoft Defender SmartScreen impediu a inicialização de um aplicativo não reconhecido.</span><u class="aqui">Mais informações</u><div class="bt"><em>Não executar</em></div></div>
+          <div class="win"><i>2</i><b>O Windows protegeu o computador</b><span>Aplicativo: Presenter-Flow-Setup.exe<br>Fornecedor: desconhecido</span><div class="bt"><em class="aqui">Executar assim mesmo</em><em>Não executar</em></div></div>
+        </div>
+        <p class="aviso-nota">Desenho do aviso: as palavras podem mudar um pouco com a versão do Windows.</p></details>
       <details name="faq"><summary>A imagem ou o vídeo aparece cortado ou com barras pretas. Como mudo?</summary><p>É o <b>ajuste na tela</b>: Preencher a tela (corta o que sobra), Imagem inteira (sem cortar) ou Esticar. O padrão fica em Configurações › Geral; cada arquivo pode ter o seu na Seleção ou no botão direito na Mídia › Ajuste na tela (a partir da Beta 4.0).</p></details>
       <details name="faq"><summary>Importei um vídeo .mov e só dá som, sem imagem. Porquê?</summary><p>O .mov é só a «caixa» do vídeo. Os gravados em H.264 tocam normalmente; os em <b>ProRes</b> (Final Cut, DaVinci, fundos animados comprados) e alguns em <b>HEVC</b> (iPhone) não têm leitor dentro do programa. O programa dá por isso ao importar e <b>converte sozinho para MP4</b> (na primeira vez pede para baixar o conversor, uns 25 MB). A partir da Beta 4.9, os vídeos com <b>fundo transparente</b> (logótipo animado, terço inferior em ProRes 4444) ficam em WebM e mantêm a transparência, e os vídeos postos diretamente nas pastas do programa também são verificados sozinhos. Num vídeo que ficou por converter, abra-o na Seleção e clique em <b>Converter para MP4</b>.</p></details>
       <details name="faq"><summary>O programa consegue ouvir o pregador e mostrar os versículos sozinho?</summary><p>Consegue propor, e o operador decide. A partir da Beta 5.0, o botão <b>🎙</b> na barra de cima (ou F8) liga <b>Ouvir o pregador</b>: quando ele diz uma referência («Atos capítulo 2, versículos 42 a 47»), aparece um cartão com a passagem e o botão <b>Pôr no ar</b> (também no controle remoto). Se ele disser só o capítulo, o programa espera a leitura e acha o versículo; com a passagem no ar, o slide avança à medida que ele lê; e um versículo citado de cor também é reconhecido. O motor de fala corre no computador (baixa-se uma vez, cerca de 500 MB): não precisa de internet durante o culto nem tem custos. Para entender bem, use o som da mesa (uma saída só com o microfone do pregador) ou do OBS/vMix. Entende português, inglês e espanhol.</p></details>
-      <details name="faq"><summary>Dá para traduzir a pregação para visitantes que não falam português?</summary><p>Dá. A partir da Beta 5.2, botão direito no <b>🎙</b> › <b>Tradução para celulares…</b> (ou o botão <b>🌐</b> na barra de cima): o programa traduz a pregação para <b>inglês, francês e espanhol</b> e lê a tradução com voz natural. Cada pessoa lê o QR com o celular (na rede Wi-Fi da igreja), escolhe a língua e ouve com fones — pode bloquear o celular — ou lê o texto. Desde a Beta 5.3, quem não está no Wi-Fi (dados móveis, 5G) também acompanha: marque <b>Também pela internet</b> e aparece um segundo QR (grátis e sem conta). A voz acompanha a entoação do pregador: mais forte, mais baixa e no mesmo ritmo. A tradução corre no computador: baixa-se uma vez (cerca de 2,9 GB) e não tem custos; no Wi-Fi da igreja nem precisa de internet durante o culto. Com placa gráfica (NVIDIA, AMD, Intel ou Mac com processador Apple) fica mais rápido, e a projeção tem sempre prioridade. É tradução automática: pode ter erros.</p></details>
+      <details name="faq"><summary>Dá para traduzir a pregação para visitantes que não falam português?</summary><p>Dá. A partir da Beta 5.2, botão direito no <b>🎙</b> › <b>Tradução para celulares…</b> (ou o botão <b>🌐</b> na barra de cima): o programa traduz a pregação para <b>inglês, francês e espanhol</b> e lê a tradução com voz natural. Cada pessoa lê o QR com o celular (na rede Wi-Fi da igreja), escolhe a língua e ouve com fones — pode bloquear o celular — ou lê o texto. Desde a Beta 5.3, quem não está no Wi-Fi (dados móveis, 5G) também acompanha: marque <b>Também pela internet</b> e aparece um segundo QR (grátis e sem conta). A voz acompanha a entoação do pregador: mais forte, mais baixa e no mesmo ritmo. A tradução corre no computador: baixa-se uma vez (cerca de 2,9 GB) e não tem custos; no Wi-Fi da igreja nem precisa de internet durante o culto. O computador precisa de 8 GB de memória (16 GB recomendados) e de Windows, Linux ou um Mac com chip Apple: em Macs com Intel não funciona. Com placa gráfica (NVIDIA, AMD, Intel ou Mac com processador Apple) fica mais rápido, e a projeção tem sempre prioridade. É tradução automática: pode ter erros.</p></details>
       <details name="faq"><summary>Posso ajustar os cantos da projeção num tablet, ao pé da tela?</summary><p>Sim, a partir da Beta 4.10. Em <b>Configurações › Saídas › Projeção › Cantos e curvas</b>, o botão <b>📱 Ajustar no tablet</b> mostra o QR e o endereço (também em 🔗 Links). No iPad, tablet ou celular da mesma rede, arraste os cantos com o dedo ou use as setas para os mexer 0,1, 1 ou 10 px de cada vez; pode ligar o padrão de teste e, se a imagem ficar achatada, usar <b>Ajustar a imagem a esta forma</b>. O que mudar lá muda logo na projeção. Desde a Beta 5.3, também o <b>video mapping</b>: em <b>Mapeamento</b>, o mesmo botão abre a página já com as superfícies — escolha uma, arraste os pontos da grelha com o dedo, mova-a inteira ou use <b>Identificar</b> para ver cada uma projetada.</p></details>
       <details name="faq"><summary>Posso usar os botões das macros num iPad ou tablet?</summary><p>Sim, a partir da Beta 4.2. No painel <b>Macros</b>, o botão <b>📱</b> mostra o QR e o endereço (<code>/macros/</code>); abra-o no iPad, tablet ou celular da mesma rede e toque nos botões. Em <b>Organizar</b>, o aparelho ganha um painel com nome, com os botões nos lugares e tamanhos que quiser, guardado no computador e sem mexer na arrumação do computador.</p></details>
       <details name="faq"><summary>Funciona no Linux?</summary><p>Sim, a partir da Beta 3.14, em Linux de 64 bits. O <b>AppImage</b> funciona na maioria das distribuições e atualiza-se sozinho; o <b>.deb</b> é para Ubuntu, Debian e Mint. Para o NDI, instale o NDI para Linux.</p></details>
-      <details name="faq"><summary>Funciona no Mac?</summary><p>Sim, nos Macs com chip Apple (M1 a M4) e nos Macs Intel, a partir do macOS 10.15 (Catalina). Na primeira vez, tente abrir a app e depois vá a Definições do Sistema › Privacidade e Segurança › Abrir mesmo assim.</p></details>
+      <details name="faq"><summary>Funciona no Mac?</summary><p>Sim, nos Macs com chip Apple (M1 a M4) e nos Macs Intel, a partir do macOS 10.15 (Catalina). Na primeira vez, tente abrir a app e depois vá a Ajustes do Sistema › Privacidade e Segurança › Abrir mesmo assim.</p></details>
       <details name="faq"><summary>Consigo trazer as músicas do programa que uso hoje?</summary><p>Sim. Importa do EasyWorship 6 e 7, ProPresenter 4 a 7, Holyrics, OpenLP, FreeShow, OpenSong, ChordPro, CCLI SongSelect, PowerPoint e texto simples. Antes de importar, você vê a lista e as músicas repetidas.</p></details>
       <details name="faq"><summary>Funciona com a minha app de escala de equipe?</summary><p>Liga-se ao <a href="https://escalachurchflow-woad.vercel.app/site" target="_blank" rel="noopener">Escala Flow</a>, uma app de escala para igrejas, gratuita e sem anúncios. A ligação é opcional e faz-se com um QR code. Importa músicas ou o culto inteiro, já no tom que a equipe vai tocar. Quem usa outra app de escalas continua a poder importar as músicas dos programas indicados acima.</p></details>
       <details name="faq"><summary>O pregador pode mandar os versículos para o telão?</summary><p>Sim, com o <a href="https://pulpitochurchflow.vercel.app/site" target="_blank" rel="noopener">Púlpito</a>, uma app gratuita de esboços de sermão. O versículo que o pregador toca aparece no telão com a Bíblia instalada no Presenter, e segurar uma linha do esboço projeta essa linha. O operador escolhe se está No ar, em Pausa (o pregador pode ligar) ou Parado (só o operador volta a ligar).</p></details>
@@ -1084,7 +1135,7 @@ footer .legal{flex-basis:100%;font-size:13px;line-height:1.6}
       <details name="faq"><summary>Dá para ter vários conjuntos de temas e fundos (jovens, culto, outra igreja)?</summary><p>Dá, com os <b>Perfis</b> (botão na barra de cima). Cada perfil tem os seus temas, fundos, mídia e layouts; as músicas, as Bíblias e as programações ficam comuns, e você escolhe o que partilhar. O perfil Principal é o que já existia: nada se perde ao atualizar.</p></details>
       <details name="faq"><summary>Funciona numa TV smart (Hisense, por exemplo)?</summary><p>Sim. Na mesma rede, abra o link da saída no navegador da TV. As TVs com navegador antigo, como as Hisense VIDAA, recebem automaticamente uma versão adaptada. O palco e o remote pedem um navegador mais recente (celular, tablet ou computador).</p></details>
       <details name="faq"><summary>E se eu me perder no programa?</summary><p>Carregue em ? e escreva a dúvida com as suas palavras. A Ajuda mostra a melhor resposta e leva-o ao sítio certo. O assistente inicial também pode ser aberto outra vez a qualquer momento.</p></details>
-      <details name="faq"><summary>Os meus dados estão seguros?</summary><p>Ficam na pasta Documentos › Presenter Flow Dados. Há uma cópia de segurança automática por dia, o que se apaga fica 15 dias no Lixo e quase tudo se desfaz com Ctrl+Z. O remote pode ter PIN.</p></details>
+      <details name="faq"><summary>Os meus dados estão seguros?</summary><p>Ficam na pasta Documentos › Presenter Flow Dados. Há uma cópia de segurança automática por dia, o que se apaga fica 15 dias na Lixeira e quase tudo se desfaz com Ctrl+Z. Para comandar pelo celular é preciso o PIN, que as instalações novas já trazem. O programa não coleta dados: veja a <a href="/privacidade.html">política de privacidade</a>.</p></details>
       <details name="faq"><summary>Dá para montar um videowall com várias TVs?</summary><p>Sim. No assistente de cenário escolhe Videowall, indica quantas TVs há na largura e na altura e o programa divide a imagem por elas, cada TV numa saída. Pode compensar o espaço das molduras (em milímetros, com o tamanho da TV, ou em pixels) para a imagem continuar sem deformar, e escolher a ordem de numeração das TVs. Um padrão de teste contínuo ajuda a afinar tudo. A partir da Beta 6.1, as TVs ligadas ao mesmo computador usam um só leitor de vídeo: mostram sempre o mesmo quadro, como uma tela só. A partir da Beta 6.3, também quando uma TV está num hub USB (DisplayLink), que mostra a imagem mais tarde: o programa compensa a diferença e continua com um só leitor. O computador precisa de placa de vídeo com saídas suficientes e de potência para desenhar a parede inteira (um MacBook Air M2, por exemplo, só tem uma saída de vídeo nativa: a 2.ª TV precisa de um hub DisplayLink ou de um controlador de videowall).</p></details>
       <details name="faq"><summary>Atualizei e quero voltar à versão anterior. Dá?</summary><p>Dá. Em <a href="#download">Baixar</a>, abra <b>Versões anteriores</b>, baixe a versão que quer e instale por cima: as músicas, programações e configurações ficam. <b>Antes de instalar uma versão anterior à Beta 6.1</b>, desligue <b>Procurar atualizações automaticamente</b> (⚙ Configurações › Geral): essas versões baixam a nova sozinhas e instalam-na ao fechar o programa — só não o fazem com essa opção desligada. Da Beta 6.1 em diante nada se instala sem perguntar: quando o programa avisar de uma versão nova, escolha <b>Ficar nesta versão</b> e ele deixa de perguntar até sair a seguinte (também em ⚙ Configurações › Geral › <b>Versões anteriores…</b>).</p></details>
       <details name="faq"><summary>Preciso de apoio ou tenho uma sugestão. Com quem falo?</summary><p>Escreva para <a href="mailto:presenterchurchflow@gmail.com?subject=Presenter%20Flow">presenterchurchflow@gmail.com</a>. Serve para dúvidas, ajuda com um problema, sugestões de melhorias e o que mais for preciso. Se for um problema, diga o que estava a fazer e a versão do programa (em Configurações › Sobre); se puder, junte o arquivo de registos e uma captura de tela. Para novidades, dicas e vídeos curtos, siga o <a href="https://www.instagram.com/presenterflow/" target="_blank" rel="noopener">@presenterflow</a> no Instagram.</p></details>
@@ -1432,8 +1483,8 @@ setInterval(() => { const d = new Date(); $("#monClock").textContent = d.toLocal
     ["font", "27 fontes incluídas", "E guarda uma cópia das fontes do computador para abrir igual noutro PC."],
     ["globe", "6 idiomas", "Português do Brasil e de Portugal, English, Español, Français e Deutsch, na interface e na Ajuda."],
     ["shield", "Seguro", "PIN no remote, arquivos verificados ao abrir e aviso se o disco falhar."],
-    ["undo", "Tem volta", "Ctrl+Z em quase tudo, Lixo de 15 dias e cópia automática diária."],
-    ["upd", "Atualiza sem susto", "A versão nova só instala quando fechar o programa. Nunca no meio do culto."],
+    ["undo", "Tem volta", "Ctrl+Z em quase tudo, Lixeira de 15 dias e cópia automática diária."],
+    ["upd", "Atualiza sem susto", "Ao abrir, o programa avisa que há versão nova e você decide: agora, mais tarde ou ficar na que tem. Nunca no meio do culto."],
     ["globe", "Letra em duas línguas", "Edite a tradução lado a lado com a letra e escolha, música a música, mostrar as duas ou só uma."],
     ["bg", "Recorte de vídeo", "Escolha o início e o fim de cada vídeo: só o trecho que interessa vai para o ar."],
     ["timer", "Tela sempre ligada", "O celular e o tablet não apagam a tela enquanto o remote ou o palco estão abertos."],
@@ -1471,7 +1522,7 @@ setInterval(() => { const d = new Date(); $("#monClock").textContent = d.toLocal
     ["list", "A programação lembra tudo", "Cada item da programação guarda a camada e o look com que sai, e pode mudar vários canais de uma vez."],
     ["pen", "Corrija a letra ao vivo", "Ctrl+E edita o slide que está no ar. A projeção, o OBS e o palco atualizam enquanto você digita, e o erro fica corrigido na música."],
     ["layers", "Barra das camadas sempre à mão", "Fica à direita, fora do layout, e ocupa só a altura dos ícones: cresce quando você cria camadas e deixa espaço para alertas e cronômetros. A seta abre os detalhes de cada camada."],
-    ["mv", "Multiview: tudo à vista", "Programa, cada camada, video mapping, palco e saídas individuais em miniaturas, sem scroll. Escolha quais aparecem, clique numa para ver em solo e abra noutro monitor ou num tablet por link."],
+    ["mv", "Multiview: tudo à vista", "Programa, video mapping, palco e cada saída em miniaturas, sem rolagem. Escolha quais aparecem, clique em uma para a ver sozinha e abra em outro monitor ou em um tablet por link."],
     ["outs", "Looks das saídas", "Um clique muda, em cada saída, as camadas, o tema e o layout do palco. Aplica-se no painel Mistura, numa macro, por MIDI ou pelo Companion."],
     ["sound", "Som com fade e fim de vídeo à medida", "O som acompanha a transição entre vídeos. E cada vídeo diz o que fazer quando acaba: repetir, passar ao seguinte, pôr o logo, limpar ou correr uma macro."],
     ["list", "Secção inteira à vista", "Clique no título de uma secção da programação e veja os slides de todos os itens, com as setas a seguir pela secção."],
@@ -1535,7 +1586,8 @@ async function macChip() {
   } catch { }
   return null;
 }
-const os = (() => { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent; return /mac|iphone|ipad/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(navigator.userAgent) ? "linux" : "win"; })();
+const movel = /android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
+const os = (() => { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent; return /mac/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(navigator.userAgent) ? "linux" : "win"; })();
 const fmtDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }); } catch { return d; } };
 async function exists(url) { if (!url) return false; try { const r = await fetch(url, { method: "HEAD", cache: "no-store" }); return r.ok; } catch { return false; } }
 async function githubReleases() {
@@ -1587,9 +1639,10 @@ async function setupDownloads() {
   if (!la && !ld) $("#noteLinux").textContent = "Os instaladores para Linux ficam disponíveis aqui a partir da Beta 3.14.";
   if (L.older) { const o = L.older, msg = v => "Por agora é a " + nice(v) + "; a versão nova chega em breve."; if (o.win) $("#noteWin").textContent = msg(o.win); if (o.macArm || o.macIntel) $("#noteMac").textContent = msg(o.macArm || o.macIntel); if (o.linuxApp || o.linuxDeb) $("#noteLinux").textContent = msg(o.linuxApp || o.linuxDeb); }
   const mac = os === "mac", linux = os === "linux", recId = mac ? "cardMac" : linux ? "cardLinux" : "cardWin";
-  $("#" + recId).classList.add("rec"); $("#" + recId).querySelector(".rb").hidden = false;
+  if (!movel) { $("#" + recId).classList.add("rec"); $("#" + recId).querySelector(".rb").hidden = false; }
   const hero = $("#heroDl"), lbl = $("#heroDlLabel");
-  if (mac) {
+  if (movel) { lbl.textContent = "Ver os instaladores (Windows, Mac, Linux)"; hero.href = "#download"; } // (no celular e no iPad não se instala)
+  else if (mac) {
     lbl.textContent = "Baixar para Mac"; hero.href = "#download";
     const chip = await macChip(), url = chip === "arm" ? (ma && L.macArm) : chip === "intel" ? (mi && L.macIntel) : null;
     if (chip) { // destaca no cartão o botão certo para este Mac
@@ -1599,15 +1652,22 @@ async function setupDownloads() {
     if (url) { hero.href = url; lbl.textContent = chip === "arm" ? "Baixar para Mac (chip Apple)" : "Baixar para Mac (Intel)"; }
   }
   else if (linux) { lbl.textContent = "Baixar para Linux"; hero.href = la ? L.linuxApp : "#download"; }
-  else if (/android/i.test(navigator.userAgent)) { lbl.textContent = "Ver os instaladores (Windows, Mac, Linux)"; hero.href = "#download"; } // no celular não se baixa o .exe
   else { lbl.textContent = "Baixar para Windows"; if (w) { hero.href = L.win; if (!/^https?:/i.test(L.win)) hero.setAttribute("download", ""); } else hero.href = "#download"; }
 }
-setupDownloads();
+setupDownloads().then(() => abrePergunta(location.hash)); // (a lista de versões entra depois e empurrava a pergunta aberta pelo link)
+
+/* ---------------- Teclado: Espaço, PageDown e End rolam a página logo ao abrir (quem rola é #page, não o documento) ---------------- */
+if (document.activeElement === document.body) document.getElementById("page").focus({ preventScroll: true });
 
 /* ---------------- Perguntas: abrir uma fecha as outras ---------------- */
 document.querySelectorAll(".faq details").forEach(d => d.addEventListener("toggle", () => {
   if (d.open) document.querySelectorAll(".faq details").forEach(o => { if (o !== d) o.open = false; });
 }));
+
+// um link para uma pergunta abre-a (também ao chegar à página já com ele)
+const abrePergunta = h => { const d = /^#faq-/.test(h || "") && document.getElementById(h.slice(1)); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } };
+document.querySelectorAll('a[href^="#faq-"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); abrePergunta(a.getAttribute("href")); }));
+abrePergunta(location.hash);
 
 /* ---------------- Copiar (doação) ---------------- */
 document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
