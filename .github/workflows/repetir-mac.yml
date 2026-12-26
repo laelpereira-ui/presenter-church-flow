@@ -30,7 +30,7 @@ jobs:
             | select(.conclusion != "success" and .conclusion != "skipped")
             | {nome: .name, fim: .conclusion, passos: ([.steps[]? | select(.conclusion != null and .conclusion != "skipped")] | length)}]')
           echo "Não correram bem: $maus"
-          # só se foram todos de Mac («mac», «testes / macos-latest 2/3»…) e nenhum chegou a começar
+          # só se foram todos de Mac («mac», «testes / macos-latest 1 2 3») e nenhum chegou a começar
           if echo "$maus" | jq -e 'length > 0 and all((.nome | test("(^| )mac")) and (.fim == "cancelled" or .fim == "failure") and .passos == 0)' >/dev/null; then
             echo "O Mac ficou sem máquina: a repetir (tentativa $((ATTEMPT + 1)))"
             gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"

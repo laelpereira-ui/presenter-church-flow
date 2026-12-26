@@ -4,8 +4,9 @@
 #
 # O código do programa é privado: vem com o segredo APP_CODE_TOKEN (ver publicar.yml) e só existe na máquina temporária. Os
 # registos são públicos, por isso só mostram quantos testes passaram e o nome dos que falharam (testes/partes.js --resumo).
-# O teste do programa vai dividido em três partes, uma por máquina. Uma parte que falhe repete-se uma vez: as máquinas do
-# GitHub são lentas e às vezes engasgam; o que falhar duas vezes seguidas é para corrigir.
+# O teste do programa vai dividido em três partes, uma por máquina; no Mac vão as três seguidas na mesma, porque o GitHub tem
+# poucos Macs livres (dez. 2026: a 3.ª máquina nunca chegou, ao fim de 15 minutos). Uma parte que falhe repete-se uma vez: as
+# máquinas do GitHub são lentas e às vezes engasgam; o que falhar duas vezes seguidas é para corrigir.
 name: Testar
 
 on:
@@ -31,11 +32,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-        parte: [1, 2, 3]
-    name: ${{ matrix.os }} ${{ matrix.parte }}/3
+        os: [windows-latest, ubuntu-latest]
+        partes: ["1", "2", "3"]
+        include:
+          - os: macos-latest
+            partes: "1 2 3"
+    name: ${{ matrix.os }} ${{ matrix.partes }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Buscar o código (repositório privado)
         uses: actions/checkout@v4
@@ -53,11 +57,17 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Testes do servidor
-        if: ${{ matrix.parte == 1 }}
+        if: ${{ startsWith(matrix.partes, '1') }}
         shell: bash
-        run: node testes/partes.js servidor 1/1 --resumo || { echo "::warning::houve falhas; a repetir"; node testes/partes.js servidor 1/1 --resumo; }
+        run: |
+          corre() { node testes/partes.js "$@" --resumo || { echo "::warning::$*: houve falhas; a repetir"; node testes/partes.js "$@" --resumo; }; }
+          corre servidor 1/1
 
       - name: Teste do programa
         if: ${{ !cancelled() }}
         shell: bash
-        run: node testes/partes.js app ${{ matrix.parte }}/3 --resumo || { echo "::warning::houve falhas; a repetir"; node testes/partes.js app ${{ matrix.parte }}/3 --resumo; }
+        env:
+          PARTES: ${{ matrix.partes }}
+        run: |
+          corre() { node testes/partes.js "$@" --resumo || { echo "::warning::$*: houve falhas; a repetir"; node testes/partes.js "$@" --resumo; }; }
+          mal=0; for p in $PARTES; do corre app "$p/3" || mal=1; done; exit $mal
