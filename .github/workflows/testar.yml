@@ -63,7 +63,8 @@ jobs:
             partes: "1 2 3"
     name: ${{ matrix.os }} ${{ matrix.partes }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    # (no Mac vão as três partes seguidas: ~30 min e, se alguma se repetir, perto de 1 h — dez. 2026: parou a meio aos 40)
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 80 || 40 }}
     steps:
       - name: Buscar o código (repositório privado)
         uses: actions/checkout@v4
