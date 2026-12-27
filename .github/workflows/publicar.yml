@@ -160,6 +160,15 @@ jobs:
           node scripts/preparar-windows.js
           npx electron-builder --win nsis --x64 --publish never
 
+      # O que vai dentro do instalador abre, projeta e fecha? (dez. 2026: os testes correm no código original; este é o que as igrejas
+      # recebem, compactado e empacotado, e ninguém o abria antes de ficar público)
+      - name: Abrir o programa empacotado
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          if [ ! -f testes/empacotado.js ]; then echo "este código ainda não traz a verificação (testes/empacotado.js)"; exit 0; fi
+          node testes/empacotado.js || { echo "::warning::o programa empacotado falhou; a repetir"; node testes/empacotado.js; }
+
       - name: Juntar o instalador Windows à Release
         if: ${{ !inputs.so_testar }}
         shell: bash
@@ -229,6 +238,15 @@ jobs:
           node scripts/minificar.js
           npx electron-builder --linux AppImage deb --x64 --publish never
 
+      # O que vai dentro do instalador abre, projeta e fecha? (dez. 2026: os testes correm no código original; este é o que as igrejas
+      # recebem, compactado e empacotado, e ninguém o abria antes de ficar público)
+      - name: Abrir o programa empacotado
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          if [ ! -f testes/empacotado.js ]; then echo "este código ainda não traz a verificação (testes/empacotado.js)"; exit 0; fi
+          node testes/empacotado.js || { echo "::warning::o programa empacotado falhou; a repetir"; node testes/empacotado.js; }
+
       - name: Juntar os instaladores Linux à Release
         if: ${{ !inputs.so_testar }}
         env:
@@ -292,6 +310,15 @@ jobs:
             done
             [ $ok = 1 ] || exit 1
           done
+
+      # O que vai dentro do instalador abre, projeta e fecha? (dez. 2026: os testes correm no código original; este é o que as igrejas
+      # recebem, compactado e empacotado, e ninguém o abria antes de ficar público)
+      - name: Abrir o programa empacotado
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          if [ ! -f testes/empacotado.js ]; then echo "este código ainda não traz a verificação (testes/empacotado.js)"; exit 0; fi
+          node testes/empacotado.js || { echo "::warning::o programa empacotado falhou; a repetir"; node testes/empacotado.js; }
 
       - name: Juntar os .dmg à Release
         if: ${{ !inputs.so_testar }}
