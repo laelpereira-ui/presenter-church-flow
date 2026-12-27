@@ -17,6 +17,7 @@
 #   preparar   confere o número (válido, maior, e que o GitHub o vai mostrar em primeiro: é para a primeira versão da lista
 #              que as cópias instaladas se atualizam), fixa o código a usar e cria o rascunho da Release;
 #   windows, linux, mac   geram os instaladores ao mesmo tempo, todos do mesmo código, e juntam-nos ao rascunho;
+#   mac-intel  abre o .dmg dos Macs Intel num Mac Intel verdadeiro (o job «mac» corre num com chip Apple);
 #   testes     os testes do programa nos três sistemas (testar.yml), também ao mesmo tempo;
 #   publicar   só se tudo correu bem: confere tamanhos e somas, torna a Release pública e vê-a como a vê uma igreja.
 # As contas estão em scripts/publicar.js, no repositório do código, com testes.
@@ -39,7 +40,7 @@ on:
         type: boolean
         default: false
       sem_testes:
-        description: "Urgência: publicar mesmo que os testes automáticos falhem"
+        description: "Urgência: publicar mesmo que os testes automáticos ou o Mac Intel falhem"
         type: boolean
         default: false
 
@@ -333,15 +334,64 @@ jobs:
           path: dist/*.dmg
           retention-days: 3
 
+  # O .dmg dos Macs Intel, aberto como numa igreja: monta-se, copia-se o programa e corre-se a mesma verificação, num Mac Intel
+  # verdadeiro (dez. 2026: até à Beta 6.4 ninguém o abria antes de ficar público). Se o GitHub não tiver nenhum livre,
+  # repetir-mac.yml volta a pedi-lo. Quando o GitHub acabar com os Macs Intel (o macos-15-intel é até agosto de 2027), trocar
+  # por outro da lista em docs.github.com › «GitHub-hosted runners», ou tirar daqui e do «needs» do passo final.
+  mac-intel:
+    needs: [preparar, mac]
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    env:
+      VERSAO: ${{ needs.preparar.outputs.versao }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1" # (só se abre o programa já feito)
+    steps:
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CODIGO }}
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ needs.preparar.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Versão e atualizações
+        run: node scripts/publicar.js preparar
+
+      - name: Instalar componentes
+        run: npm install --no-audit --no-fund
+
+      - name: Buscar o .dmg do rascunho
+        if: ${{ !inputs.so_testar }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v$VERSAO" --repo "$DESTINO" --pattern '*-mac-x64.dmg' --dir ficheiros
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.so_testar }}
+        with:
+          name: instalador-mac
+          path: ficheiros
+
+      - name: Abrir o instalador num Mac Intel
+        timeout-minutes: 10
+        run: |
+          hdiutil attach ficheiros/*-mac-x64.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" >/dev/null
+          ditto "$RUNNER_TEMP/dmg/Presenter Flow.app" "$RUNNER_TEMP/app/Presenter Flow.app"
+          exe="$RUNNER_TEMP/app/Presenter Flow.app/Contents/MacOS/Presenter Flow"
+          node testes/empacotado.js "$exe" || { echo "::warning::o programa do Mac Intel falhou; a repetir"; node testes/empacotado.js "$exe"; }
+
   # Só aqui a Release fica pública: com os instaladores de Windows, Linux e Mac já lá dentro e conferidos. (Antes ficava
   # pública logo depois do Windows e, durante 10 a 25 minutos — ou para sempre, se o Mac ou o Linux falhassem —, o site
   # mostrava Mac e Linux «em breve» e os AppImage davam erro ao procurar a atualização.)
   # Com «Só testar» faz as mesmas conferências, com os ficheiros desta execução, e não publica nada.
   publicar:
-    needs: [preparar, testes, windows, linux, mac]
+    needs: [preparar, testes, windows, linux, mac, mac-intel]
     if: >-
       ${{ !cancelled() && needs.preparar.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success'
-      && needs.mac.result == 'success' && (needs.testes.result == 'success' || inputs.sem_testes) }}
+      && needs.mac.result == 'success' && ((needs.testes.result == 'success' && needs.mac-intel.result == 'success') || inputs.sem_testes) }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

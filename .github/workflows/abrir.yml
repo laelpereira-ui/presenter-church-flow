@@ -1,61 +1,65 @@
-# EXPERIÊNCIA (só neste ramo): o instalador do Mac Intel abre num Mac Intel verdadeiro? E num Mac Apple Silicon, com a Rosetta?
+# EXPERIÊNCIA (só neste ramo): a regra do passo final de publicar.yml, com trabalhos a fingir
 name: Abrir muitas vezes
-
 on:
   workflow_dispatch:
     inputs:
-      versao:
-        description: "Versão pública"
+      testes:
+        default: ok
         required: false
-        default: "1.0.0-beta.6.4"
-
+      intel:
+        default: ok
+        required: false
+      sem_testes:
+        type: boolean
+        default: false
+run-name: 'regra: testes ${{ inputs.testes }}, Mac Intel ${{ inputs.intel }}, urgência
+  ${{ inputs.sem_testes }}'
 permissions:
   contents: read
-
 jobs:
-  intel:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-26-intel, macos-latest]
-    name: instalador Intel em ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    env:
-      VERSAO: ${{ inputs.versao }}
-      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  preparar:
+    runs-on: ubuntu-latest
     steps:
-      - name: Máquina
-        run: |
-          uname -m; sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
-          if [ "$(uname -m)" = arm64 ]; then pgrep -q oahd && echo "Rosetta: a correr" || echo "Rosetta: não está a correr"; arch -x86_64 /usr/bin/true && echo "Rosetta: abre programas Intel" || echo "Rosetta: não abre"; fi
-
-      - name: Buscar o código (repositório privado)
-        uses: actions/checkout@v4
-        with:
-          repository: laelpereira-ui/presenter-church-flow-app
-          token: ${{ secrets.APP_CODE_TOKEN }}
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Instalar componentes
-        run: npm install --no-audit --no-fund
-
-      - name: Buscar o instalador
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download "v$VERSAO" --repo "$GITHUB_REPOSITORY" --pattern '*-mac-x64.dmg' --dir ficheiros
-          ls -la ficheiros
-
-      - name: Abrir o instalador, como numa igreja
-        timeout-minutes: 15
-        run: |
-          hdiutil attach ficheiros/*-mac-x64.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" | tail -n 1
-          mkdir "$RUNNER_TEMP/app"; ditto "$RUNNER_TEMP/dmg/Presenter Flow.app" "$RUNNER_TEMP/app/Presenter Flow.app"
-          hdiutil detach "$RUNNER_TEMP/dmg" | tail -n 1
-          exe="$RUNNER_TEMP/app/Presenter Flow.app/Contents/MacOS/Presenter Flow"; lipo -archs "$exe"
-          for i in 1 2 3; do echo "volta $i"; time node testes/empacotado.js "$exe" || true; done
+    - run: 'true'
+  testes:
+    needs: preparar
+    runs-on: ubuntu-latest
+    steps:
+    - run: '[ "${{ inputs.testes }}" = ok ]'
+  windows:
+    needs: preparar
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  linux:
+    needs: preparar
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  mac:
+    needs: preparar
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  mac-intel:
+    needs:
+    - preparar
+    - mac
+    runs-on: ubuntu-latest
+    steps:
+    - run: '[ "${{ inputs.intel }}" = ok ]'
+  publicar:
+    needs:
+    - preparar
+    - testes
+    - windows
+    - linux
+    - mac
+    - mac-intel
+    runs-on: ubuntu-latest
+    steps:
+    - run: echo publicava
+    if: ${{ !cancelled() && needs.preparar.result == 'success' && needs.windows.result
+      == 'success' && needs.linux.result == 'success' && needs.mac.result == 'success'
+      && ((needs.testes.result == 'success' && needs.mac-intel.result == 'success')
+      || inputs.sem_testes) }}
