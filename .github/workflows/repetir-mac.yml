@@ -1,6 +1,6 @@
 # Quando a publicação («Publicar versão») acaba sem sucesso só porque um trabalho do Mac nunca chegou a ter uma máquina
 # (o GitHub às vezes não tem Macs livres e cancela-o ao fim de ~15 min, sem ter começado), volta a correr as partes que
-# falharam — o Mac (instaladores ou testes) e o passo final que torna a Release pública. O resto não se repete.
+# falharam — o Mac (instaladores, Mac Intel ou testes) e o passo final que torna a Release pública. O resto não se repete.
 # Até 3 tentativas a mais. Um erro a sério (o trabalho começou e falhou) NÃO se repete: tem de ser visto.
 name: Repetir o Mac quando fica sem máquina
 
@@ -30,7 +30,7 @@ jobs:
             | select(.conclusion != "success" and .conclusion != "skipped")
             | {nome: .name, fim: .conclusion, passos: ([.steps[]? | select(.conclusion != null and .conclusion != "skipped")] | length)}]')
           echo "Não correram bem: $maus"
-          # só se foram todos de Mac («mac», «testes / macos-latest 1 2 3») e nenhum chegou a começar
+          # só se foram todos de Mac («mac», «mac-intel», «testes / macos-latest 1 2 3») e nenhum chegou a começar
           if echo "$maus" | jq -e 'length > 0 and all((.nome | test("(^| )mac")) and (.fim == "cancelled" or .fim == "failure") and .passos == 0)' >/dev/null; then
             echo "O Mac ficou sem máquina: a repetir (tentativa $((ATTEMPT + 1)))"
             gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
