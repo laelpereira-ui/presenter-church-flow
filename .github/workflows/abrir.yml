@@ -1,43 +1,40 @@
-# Abre e fecha o Presenter Flow muitas vezes seguidas num computador verdadeiro e diz quantas se fechou sozinho e porquê (testes/abrir.js).
-# Para quando o teste do programa diz «o programa fechou-se» sem mais: Actions › «Abrir muitas vezes» › Run workflow.
-# Com «captura»: pede sem parar a lista das telas e janelas abertas, que no Mac o fechava (testes/captura.js); aí «vezes» são segundos.
-# Os registos são públicos: só mostram números, as linhas de erro do Chromium e os nomes das funções dele e do sistema.
+# EXPERIÊNCIA (só neste ramo): o instalador do Mac Intel abre num Mac Intel verdadeiro? E num Mac Apple Silicon, com a Rosetta?
 name: Abrir muitas vezes
 
 on:
   workflow_dispatch:
     inputs:
-      commit:
-        description: "Que código (vazio = o mais recente)"
+      versao:
+        description: "Versão pública"
         required: false
-      vezes:
-        description: "Quantas vezes, de cada maneira"
-        required: false
-        default: "25"
-      captura:
-        description: "Em vez disso, pedir sem parar a lista das telas e janelas"
-        type: boolean
-        default: false
-      sistema:
-        description: "Em que sistema"
-        type: choice
-        options: [macos-latest, windows-latest, ubuntu-latest]
-        default: macos-latest
+        default: "1.0.0-beta.6.4"
 
 permissions:
   contents: read
 
 jobs:
-  abrir:
-    runs-on: ${{ inputs.sistema }}
-    timeout-minutes: 40
+  intel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel, macos-latest]
+    name: instalador Intel em ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      VERSAO: ${{ inputs.versao }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
+      - name: Máquina
+        run: |
+          uname -m; sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          if [ "$(uname -m)" = arm64 ]; then pgrep -q oahd && echo "Rosetta: a correr" || echo "Rosetta: não está a correr"; arch -x86_64 /usr/bin/true && echo "Rosetta: abre programas Intel" || echo "Rosetta: não abre"; fi
+
       - name: Buscar o código (repositório privado)
         uses: actions/checkout@v4
         with:
           repository: laelpereira-ui/presenter-church-flow-app
           token: ${{ secrets.APP_CODE_TOKEN }}
-          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -47,13 +44,18 @@ jobs:
       - name: Instalar componentes
         run: npm install --no-audit --no-fund
 
-      - name: Abrir e fechar
-        shell: bash
+      - name: Buscar o instalador
         env:
-          VEZES: ${{ inputs.vezes }}
-          CAPTURA: ${{ inputs.captura }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          x=""; [ "$RUNNER_OS" = Linux ] && x="xvfb-run -a"
-          if [ "$CAPTURA" = true ]; then $x node testes/captura.js "$VEZES"; exit; fi
-          $x node testes/abrir.js "$VEZES" pw
-          $x node testes/abrir.js "$VEZES"
+          gh release download "v$VERSAO" --repo "$GITHUB_REPOSITORY" --pattern '*-mac-x64.dmg' --dir ficheiros
+          ls -la ficheiros
+
+      - name: Abrir o instalador, como numa igreja
+        timeout-minutes: 15
+        run: |
+          hdiutil attach ficheiros/*-mac-x64.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" | tail -n 1
+          mkdir "$RUNNER_TEMP/app"; ditto "$RUNNER_TEMP/dmg/Presenter Flow.app" "$RUNNER_TEMP/app/Presenter Flow.app"
+          hdiutil detach "$RUNNER_TEMP/dmg" | tail -n 1
+          exe="$RUNNER_TEMP/app/Presenter Flow.app/Contents/MacOS/Presenter Flow"; lipo -archs "$exe"
+          for i in 1 2 3; do echo "volta $i"; time node testes/empacotado.js "$exe" || true; done
