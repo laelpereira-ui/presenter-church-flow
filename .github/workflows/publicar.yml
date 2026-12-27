@@ -335,12 +335,13 @@ jobs:
           retention-days: 3
 
   # O .dmg dos Macs Intel, aberto como numa igreja: monta-se, copia-se o programa e corre-se a mesma verificação, num Mac Intel
-  # verdadeiro (dez. 2026: até à Beta 6.4 ninguém o abria antes de ficar público). Se o GitHub não tiver nenhum livre,
-  # repetir-mac.yml volta a pedi-lo. Quando o GitHub acabar com os Macs Intel (o macos-15-intel é até agosto de 2027), trocar
-  # por outro da lista em docs.github.com › «GitHub-hosted runners», ou tirar daqui e do «needs» do passo final.
+  # verdadeiro (dez. 2026: até à Beta 6.4 ninguém o abria antes de ficar público). É o macOS 15 de propósito: os outros
+  # trabalhos já usam o mais novo, e poucos Macs Intel o podem instalar. Se o GitHub não tiver nenhum livre, repetir-mac.yml
+  # volta a pedi-lo. O GitHub anunciou que deixa de ter Macs Intel no outono de 2027: nessa altura, tirar este trabalho, e o
+  # nome dele do «needs» e do «if» do passo final.
   mac-intel:
     needs: [preparar, mac]
-    runs-on: macos-26-intel
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       VERSAO: ${{ needs.preparar.outputs.versao }}
