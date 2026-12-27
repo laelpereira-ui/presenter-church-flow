@@ -1,5 +1,6 @@
 # Abre e fecha o Presenter Flow muitas vezes seguidas num computador verdadeiro e diz quantas se fechou sozinho e porquê (testes/abrir.js).
 # Para quando o teste do programa diz «o programa fechou-se» sem mais: Actions › «Abrir muitas vezes» › Run workflow.
+# Com «captura»: pede sem parar a lista das telas e janelas abertas, que no Mac o fechava (testes/captura.js); aí «vezes» são segundos.
 # Os registos são públicos: só mostram números, as linhas de erro do Chromium e os nomes das funções dele e do sistema.
 name: Abrir muitas vezes
 
@@ -13,6 +14,10 @@ on:
         description: "Quantas vezes, de cada maneira"
         required: false
         default: "25"
+      captura:
+        description: "Em vez disso, pedir sem parar a lista das telas e janelas"
+        type: boolean
+        default: false
       sistema:
         description: "Em que sistema"
         type: choice
@@ -46,7 +51,9 @@ jobs:
         shell: bash
         env:
           VEZES: ${{ inputs.vezes }}
+          CAPTURA: ${{ inputs.captura }}
         run: |
           x=""; [ "$RUNNER_OS" = Linux ] && x="xvfb-run -a"
+          if [ "$CAPTURA" = true ]; then $x node testes/captura.js "$VEZES"; exit; fi
           $x node testes/abrir.js "$VEZES" pw
           $x node testes/abrir.js "$VEZES"
