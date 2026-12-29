@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   spotify:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-latest] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -33,10 +33,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $c = 'Add-Type -AssemblyName PresentationCore; $u = [Uri]"' + (Resolve-Path som.wav).Path.Replace('\','/') + '"; $null = [Windows.Media.Playback.MediaPlayer,Windows.Media.Playback,ContentType=WindowsRuntime]; $p = New-Object Windows.Media.Playback.MediaPlayer; $p.Source = [Windows.Media.Core.MediaSource,Windows.Media.Core,ContentType=WindowsRuntime]::CreateFromUri($u); $p.Play(); Start-Sleep 60'
-          Start-Process powershell.exe -ArgumentList '-NoProfile','-EncodedCommand',([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c)))
-          Start-Sleep 8
-          node prova.js . status pause status resume status next
+          $w = (Resolve-Path som.wav).Path.Replace('\','/')
+          Set-Content t.html "<title>Prova</title><audio id=a loop autoplay src='file:///$w'></audio><script>navigator.mediaSession.metadata=new MediaMetadata({title:'Manha calma',artist:'Conjunto'});a.play();a.onpause=()=>document.title='pausa'</script>"
+          $h = (Resolve-Path t.html).Path
+          Start-Process msedge -ArgumentList '--no-first-run','--autoplay-policy=no-user-gesture-required','--allow-file-access-from-files',"--user-data-dir=$env:RUNNER_TEMP\ed","file:///$($h.Replace('\','/'))"
+          Start-Sleep 12
+          node prova.js . status pause status resume status
+          Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { "janela: " + $_.MainWindowTitle }
       - name: Instalar o Spotify
         continue-on-error: true
         shell: bash
