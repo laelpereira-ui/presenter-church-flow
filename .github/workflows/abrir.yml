@@ -1,59 +1,33 @@
-# Abre e fecha o Presenter Flow muitas vezes seguidas num computador verdadeiro e diz quantas se fechou sozinho e porquê (testes/abrir.js).
-# Para quando o teste do programa diz «o programa fechou-se» sem mais: Actions › «Abrir muitas vezes» › Run workflow.
-# Com «captura»: pede sem parar a lista das telas e janelas abertas, que no Mac o fechava (testes/captura.js); aí «vezes» são segundos.
-# Os registos são públicos: só mostram números, as linhas de erro do Chromium e os nomes das funções dele e do sistema.
+# (temporário, só neste ramo) Windows: abrir um link do Spotify tira o teclado à janela que estava à frente? E ele volta?
 name: Abrir muitas vezes
-
 on:
   workflow_dispatch:
     inputs:
-      commit:
-        description: "Que código (vazio = o mais recente)"
-        required: false
-      vezes:
-        description: "Quantas vezes, de cada maneira"
-        required: false
-        default: "25"
-      captura:
-        description: "Em vez disso, pedir sem parar a lista das telas e janelas"
-        type: boolean
-        default: false
-      sistema:
-        description: "Em que sistema"
-        type: choice
-        options: [macos-latest, windows-latest, ubuntu-latest]
-        default: macos-latest
-
+      commit: { required: true }
 permissions:
   contents: read
-
 jobs:
-  abrir:
-    runs-on: ${{ inputs.sistema }}
-    timeout-minutes: 40
+  teclado:
+    runs-on: windows-latest
+    timeout-minutes: 12
     steps:
-      - name: Buscar o código (repositório privado)
-        uses: actions/checkout@v4
-        with:
-          repository: laelpereira-ui/presenter-church-flow-app
-          token: ${{ secrets.APP_CODE_TOKEN }}
-          ref: ${{ inputs.commit }}
-          persist-credentials: false
-
+      - uses: actions/checkout@v4
+        with: { repository: laelpereira-ui/presenter-church-flow-app, token: "${{ secrets.APP_CODE_TOKEN }}", ref: "${{ inputs.commit }}", persist-credentials: false }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Instalar componentes
-        run: npm install --no-audit --no-fund
-
-      - name: Abrir e fechar
+        with: { node-version: 22 }
+      - name: Instalar o Spotify
         shell: bash
-        env:
-          VEZES: ${{ inputs.vezes }}
-          CAPTURA: ${{ inputs.captura }}
+        run: choco install spotify -y --no-progress 2>&1 | grep -c "was successful"
+      - name: Quem fica à frente
+        shell: pwsh
         run: |
-          x=""; [ "$RUNNER_OS" = Linux ] && x="xvfb-run -a"
-          if [ "$CAPTURA" = true ]; then $x node testes/captura.js "$VEZES"; exit; fi
-          $x node testes/abrir.js "$VEZES" pw
-          $x node testes/abrir.js "$VEZES"
+          Set-Content prova.js "const {Spotify}=require('./src/server/spotify');new Spotify().manda('play','https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M').then(r=>console.log('resposta',r.state),e=>console.log('ERRO',e.message)).then(()=>process.exit())"
+          $cs = 'using System; using System.Text; using System.Diagnostics; using System.Runtime.InteropServices; public static class V { [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool f); [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId(); [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); public static string Quem() { IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return "(nenhuma)"; uint p; GetWindowThreadProcessId(h, out p); try { return Process.GetProcessById((int)p).ProcessName; } catch { return "?"; } } public static bool Aqui() { IntPtr a = GetForegroundWindow(), eu = GetConsoleWindow(); uint p, t = GetWindowThreadProcessId(a, out p), m = GetCurrentThreadId(); AttachThreadInput(m, t, true); bool ok = SetForegroundWindow(eu); AttachThreadInput(m, t, false); return ok; } }'
+          Set-Content v.cs $cs
+          Set-Content vigia.ps1 'Add-Type -TypeDefinition (Get-Content v.cs -Raw); $u = ""; $t0 = Get-Date; while (((Get-Date) - $t0).TotalSeconds -lt 100) { $q = [V]::Quem(); if ($q -ne $u) { Add-Content f.txt ("{0:HH:mm:ss.fff} frente: {1}" -f (Get-Date), $q); $u = $q }; Start-Sleep -Milliseconds 100 }'
+          Set-Content operador.ps1 'Add-Type -TypeDefinition (Get-Content v.cs -Raw); function M($x) { Add-Content f.txt ("{0:HH:mm:ss.fff} == {1}" -f (Get-Date), $x) }; $host.UI.RawUI.WindowTitle = "Operador"; Start-Sleep 2; M ("o operador pede a frente: " + [V]::Aqui()); Start-Sleep 2; M "1. abre um link, Spotify fechado, sem a correcao"; Start-Process "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M?autoplay=true"; Start-Sleep 16; M ("o operador pede a frente: " + [V]::Aqui()); Start-Sleep 2; M "2. abre um link, Spotify aberto, sem a correcao"; Start-Process "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M?autoplay=true"; Start-Sleep 7; M ("o operador pede a frente: " + [V]::Aqui()); Start-Sleep 2; M "3. Tocar pelo programa (com a correcao)"; $r = node prova.js; M ("fim: " + $r); Start-Sleep 2; M "acabou"'
+          Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File','vigia.ps1'
+          Start-Sleep 2
+          $o = Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','operador.ps1' -PassThru
+          if (-not $o.WaitForExit(90000)) { 'o operador demorou' }
+          Start-Sleep 1; Get-Content f.txt | Sort-Object
