@@ -1,38 +1,59 @@
-# (temporário, só neste ramo) o comando do Spotify em computadores verdadeiros: lê-se, compila e pausa
+# Abre e fecha o Presenter Flow muitas vezes seguidas num computador verdadeiro e diz quantas se fechou sozinho e porquê (testes/abrir.js).
+# Para quando o teste do programa diz «o programa fechou-se» sem mais: Actions › «Abrir muitas vezes» › Run workflow.
+# Com «captura»: pede sem parar a lista das telas e janelas abertas, que no Mac o fechava (testes/captura.js); aí «vezes» são segundos.
+# Os registos são públicos: só mostram números, as linhas de erro do Chromium e os nomes das funções dele e do sistema.
 name: Abrir muitas vezes
+
 on:
   workflow_dispatch:
     inputs:
-      commit: { required: true }
+      commit:
+        description: "Que código (vazio = o mais recente)"
+        required: false
+      vezes:
+        description: "Quantas vezes, de cada maneira"
+        required: false
+        default: "25"
+      captura:
+        description: "Em vez disso, pedir sem parar a lista das telas e janelas"
+        type: boolean
+        default: false
+      sistema:
+        description: "Em que sistema"
+        type: choice
+        options: [macos-latest, windows-latest, ubuntu-latest]
+        default: macos-latest
+
 permissions:
   contents: read
+
 jobs:
-  spotify:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-15-intel] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+  abrir:
+    runs-on: ${{ inputs.sistema }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-        with: { repository: laelpereira-ui/presenter-church-flow-app, token: "${{ secrets.APP_CODE_TOKEN }}", ref: "${{ inputs.commit }}", persist-credentials: false }
+      - name: Buscar o código (repositório privado)
+        uses: actions/checkout@v4
+        with:
+          repository: laelpereira-ui/presenter-church-flow-app
+          token: ${{ secrets.APP_CODE_TOKEN }}
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Mac, o script lê-se (com as palavras do Spotify)
-        if: runner.os == 'macOS'
+        with:
+          node-version: 22
+
+      - name: Instalar componentes
+        run: npm install --no-audit --no-fund
+
+      - name: Abrir e fechar
         shell: bash
+        env:
+          VEZES: ${{ inputs.vezes }}
+          CAPTURA: ${{ inputs.captura }}
         run: |
-          brew install --cask spotify 2>&1 | grep -c "successfully installed"
-          node -e "const s=require('fs').readFileSync('src/server/spotify.js','utf8');require('fs').writeFileSync('m.applescript',/const MAC = \`([^]*?)\`;/.exec(s)[1].replaceAll('application id \"com.spotify.client\"','application \"/Applications/Spotify.app\"'))"
-          osacompile -o m.scpt m.applescript && echo "» compila"
-      - name: Windows, com o Edge a tocar
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          node -e "const n=44100*30,b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(44100,24);b.writeUInt32LE(88200,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.sin(i/20)*8000,44+i*2);require('fs').writeFileSync('som.wav',b);const s=require('fs').readFileSync('src/server/spotify.js','utf8');require('fs').writeFileSync('v.cs',/const WIN_VOL = \x60([^]*?)\x60;/.exec(s)[1])"
-          $w = (Resolve-Path som.wav).Path.Replace('\','/')
-          Set-Content t.html "<title>Prova</title><audio id=a loop autoplay src='file:///$w'></audio><script>navigator.mediaSession.metadata=new MediaMetadata({title:'Manha calma',artist:'Conjunto'});a.play()</script>"
-          $h = (Resolve-Path t.html).Path
-          Start-Process msedge -ArgumentList '--no-first-run','--autoplay-policy=no-user-gesture-required','--allow-file-access-from-files',"--user-data-dir=$env:RUNNER_TEMP\ed","file:///$($h.Replace('\','/'))"
-          Start-Sleep 12
-          Set-Content m.ps1 'Add-Type -TypeDefinition (Get-Content v.cs -Raw); "» compila; sessoes de som do Edge: " + [PfVol]::Acha("edge"); "placas de som: " + @(Get-CimInstance Win32_SoundDevice).Count + "; servico: " + (Get-Service Audiosrv).Status'
-          powershell -NoProfile -ExecutionPolicy Bypass -File m.ps1
-          node -e "const {Spotify}=require('./src/server/spotify');(async()=>{const S=new Spotify({app:'edge'});for(const op of ['status','pause','status','resume','status']){const t=Date.now();let r;try{r=JSON.stringify(await S.manda(op))}catch(e){r='ERRO '+e.message}console.log('»',op,r,Date.now()-t,'ms')}})()"
+          x=""; [ "$RUNNER_OS" = Linux ] && x="xvfb-run -a"
+          if [ "$CAPTURA" = true ]; then $x node testes/captura.js "$VEZES"; exit; fi
+          $x node testes/abrir.js "$VEZES" pw
+          $x node testes/abrir.js "$VEZES"
