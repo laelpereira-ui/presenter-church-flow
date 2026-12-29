@@ -44,12 +44,12 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then brew install --cask spotify 2>&1 | tail -3; else choco install spotify -y --no-progress 2>&1 | tail -6; fi
+          if [ "$RUNNER_OS" = macOS ]; then brew install --cask spotify 2>&1 | tail -25; ls -la /Applications/Spotify.app/Contents | head; file /Applications/Spotify.app/Contents/MacOS/Spotify; sw_vers; else choco install spotify -y --no-progress 2>&1 | tail -6; fi
       - name: Com o Spotify (sem conta)
         shell: bash
-        run: node prova.js - play pause status
+        run: node prova.js - play pause status next resume status
       - name: Que programas ficaram abertos
         if: always()
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then pgrep -l Spotify | head -3; else tasklist | grep -i spotify | head -3; fi || true
+          if [ "$RUNNER_OS" = macOS ]; then pgrep -l Spotify | head -3; ls -t ~/Library/Logs/DiagnosticReports | head -5; else tasklist | grep -i spotify | head -3; fi || true
