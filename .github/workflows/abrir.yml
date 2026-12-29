@@ -45,12 +45,15 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = macOS ]; then brew install --cask spotify 2>&1 | tail -25; ls -la /Applications/Spotify.app/Contents | head; file /Applications/Spotify.app/Contents/MacOS/Spotify; sw_vers; else choco install spotify -y --no-progress 2>&1 | tail -6; fi
-      - name: Quem é que não responde
+      - name: Como quem já o abriu uma vez (nesta máquina de prova, sem o aviso do primeiro arranque)
         shell: bash
         run: |
-          node prova.js - play &
-          sleep 30
-          pgrep -l "Spotify|osascript|UserNotificationCenter|CoreServicesUIAgent" || true
-          echo "== TCC"; log show --last 45s --style compact --predicate 'subsystem == "com.apple.TCC"' 2>/dev/null | grep -i "appleevents" | grep -iE "prompt|auth_value|AUTHREQ_RESULT|denied|policy" | cut -c1-260 | tail -12
-          (osascript -e 'tell application "TextEdit" to get name of every document' > te.txt 2>&1; echo "textedit $?" >> te.txt) & sleep 12; echo "== outro programa"; cat te.txt
-          wait %1 || true
+          set +e +o pipefail
+          xattr -dr com.apple.quarantine /Applications/Spotify.app
+          open -g -a /Applications/Spotify.app; sleep 15
+          pgrep -l "Spotify|UserNotificationCenter|CoreServicesUIAgent"
+          node prova.js - status play > r.txt 2>&1 &
+          sleep 40; cat r.txt; pgrep -l "osascript|UserNotificationCenter"
+          echo "== TCC"; log show --last 60s --style compact --predicate 'subsystem == "com.apple.TCC"' 2>/dev/null | grep -i "appleevents" | cut -c1-260 | tail -8
+          grep -q play r.txt && node prova.js - pause status resume next pause
+          true
