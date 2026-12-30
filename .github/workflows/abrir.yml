@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: echo '» ha maquinas Linux'
   windows:
     runs-on: windows-latest
     timeout-minutes: 12
