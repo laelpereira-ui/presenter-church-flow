@@ -1,59 +1,106 @@
-# Abre e fecha o Presenter Flow muitas vezes seguidas num computador verdadeiro e diz quantas se fechou sozinho e porquê (testes/abrir.js).
-# Para quando o teste do programa diz «o programa fechou-se» sem mais: Actions › «Abrir muitas vezes» › Run workflow.
-# Com «captura»: pede sem parar a lista das telas e janelas abertas, que no Mac o fechava (testes/captura.js); aí «vezes» são segundos.
-# Os registos são públicos: só mostram números, as linhas de erro do Chromium e os nomes das funções dele e do sistema.
+# (temporário, só neste ramo) as correções do Spotify em computadores verdadeiros: teclado, script em ficheiro, ordem aleatória, argumentos no Mac
 name: Abrir muitas vezes
-
 on:
   workflow_dispatch:
     inputs:
-      commit:
-        description: "Que código (vazio = o mais recente)"
-        required: false
-      vezes:
-        description: "Quantas vezes, de cada maneira"
-        required: false
-        default: "25"
-      captura:
-        description: "Em vez disso, pedir sem parar a lista das telas e janelas"
-        type: boolean
-        default: false
-      sistema:
-        description: "Em que sistema"
-        type: choice
-        options: [macos-latest, windows-latest, ubuntu-latest]
-        default: macos-latest
-
+      commit: { required: true }
 permissions:
   contents: read
-
 jobs:
-  abrir:
-    runs-on: ${{ inputs.sistema }}
-    timeout-minutes: 40
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
     steps:
-      - name: Buscar o código (repositório privado)
-        uses: actions/checkout@v4
-        with:
-          repository: laelpereira-ui/presenter-church-flow-app
-          token: ${{ secrets.APP_CODE_TOKEN }}
-          ref: ${{ inputs.commit }}
-          persist-credentials: false
-
+      - uses: actions/checkout@v4
+        with: { repository: laelpereira-ui/presenter-church-flow-app, token: "${{ secrets.APP_CODE_TOKEN }}", ref: "${{ inputs.commit }}", persist-credentials: false }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Instalar componentes
-        run: npm install --no-audit --no-fund
-
-      - name: Abrir e fechar
+        with: { node-version: 22 }
+      - name: Instalar o Spotify
         shell: bash
-        env:
-          VEZES: ${{ inputs.vezes }}
-          CAPTURA: ${{ inputs.captura }}
+        run: choco install spotify -y --no-progress 2>&1 | grep -c "was successful"
+      - name: Preparar
+        shell: bash
         run: |
-          x=""; [ "$RUNNER_OS" = Linux ] && x="xvfb-run -a"
-          if [ "$CAPTURA" = true ]; then $x node testes/captura.js "$VEZES"; exit; fi
-          $x node testes/abrir.js "$VEZES" pw
-          $x node testes/abrir.js "$VEZES"
+          cat > um.js <<'X'
+          // node um.js <pasta> <app|-> op[:aleatorio] ...  → uma linha por ordem, com o modo (ficheiro ou linha de comando)
+          const { Spotify } = require('./src/server/spotify'), [pasta, app, ...ops] = process.argv.slice(2), U = 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M';
+          (async () => { const S = new Spotify({ pasta, ...(app === '-' ? {} : { app }) }), c = S.corre.bind(S); let modo = '';
+            S.corre = (cmd, args, o) => { modo = args.includes('-File') ? 'ficheiro' : args.includes('-EncodedCommand') ? 'linha' : '?'; return c(cmd, args, o); };
+            for (const x of ops) { const [op, mix] = x.split(':'), t = Date.now(); let r; try { r = JSON.stringify(await S.manda(op, U, mix ? { aleatorio: mix === 'sim' } : {})); } catch (e) { r = 'ERRO ' + e.message; } console.log('»', x, r, Date.now() - t, 'ms', modo); }
+            process.exit(); })();
+          X
+          cat > v.cs <<'X'
+          using System; using System.Diagnostics; using System.Runtime.InteropServices;
+          public static class V {
+            [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+            [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool f);
+            [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId(); [DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
+            public static string Quem() { IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return "(nenhuma)"; uint p; GetWindowThreadProcessId(h, out p); try { return Process.GetProcessById((int)p).ProcessName; } catch { return "?"; } }
+            public static bool Para(IntPtr h) { IntPtr a = GetForegroundWindow(); uint p, t = GetWindowThreadProcessId(a, out p), m = GetCurrentThreadId(); AttachThreadInput(m, t, true); bool ok = SetForegroundWindow(h); AttachThreadInput(m, t, false); return ok; }
+            public static bool Aqui() { return Para(GetConsoleWindow()); }
+          }
+          X
+          cat > vigia.ps1 <<'X'
+          Add-Type -Path v.cs; $u = ''; $t0 = Get-Date
+          while (((Get-Date) - $t0).TotalSeconds -lt 110) { $q = [V]::Quem(); if ($q -ne $u) { Add-Content f.txt ("{0:HH:mm:ss.fff} frente: {1}" -f (Get-Date), $q); $u = $q }; Start-Sleep -Milliseconds 100 }
+          X
+          cat > ajudante.ps1 <<'X'
+          # quem opera vai ao Spotify (como um clique na janela dele), passados uns segundos
+          param([int]$espera) Add-Type -Path v.cs; Start-Sleep $espera
+          $h = (Get-Process Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1).MainWindowHandle
+          Add-Content f.txt ("{0:HH:mm:ss.fff} == o operador vai ao Spotify: {1}" -f (Get-Date), $(if ($h) { [V]::Para($h) } else { 'sem janela' }))
+          X
+          cat > operador.ps1 <<'X'
+          Add-Type -Path v.cs; function M($x) { Add-Content f.txt ("{0:HH:mm:ss.fff} == {1}" -f (Get-Date), $x) }
+          $pasta = Join-Path $env:LOCALAPPDATA 'Presenter Flow é\spotify'; $ps = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', 'ajudante.ps1')
+          Start-Sleep 2; M ("o operador pede a frente: " + [V]::Aqui()); Start-Sleep 2
+          M "A. Tocar com o Spotify fechado"; Start-Process powershell -ArgumentList ($ps + '9'); $r = node um.js $pasta - play; M ("fim A: " + $r)
+          Start-Sleep 2; M ("o operador pede a frente: " + [V]::Aqui()); Start-Sleep 2
+          M "B. Tocar com o Spotify aberto"; Start-Process powershell -ArgumentList ($ps + '6'); $r = node um.js $pasta - play; M ("fim B: " + $r)
+          Start-Sleep 1; M "acabou"
+          X
+      - name: 1. Script em ficheiro, numa pasta com espaços e acentos (Spotify fechado)
+        shell: pwsh
+        run: |
+          $pasta = Join-Path $env:LOCALAPPDATA 'Presenter Flow é\spotify'
+          node um.js $pasta - status pause
+          Get-ChildItem $pasta | ForEach-Object { "» " + $_.Name + " " + $_.Length + " bytes" }
+      - name: 2. Quem fica com o teclado
+        shell: pwsh
+        run: |
+          Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File','vigia.ps1'
+          Start-Sleep 2
+          $o = Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','operador.ps1' -PassThru
+          if (-not $o.WaitForExit(100000)) { 'o operador demorou' }
+          Start-Sleep 1; Get-Content f.txt | Sort-Object
+      - name: 3. Ordem aleatória recusada, pausa e continuar (o Edge a fazer de Spotify)
+        shell: pwsh
+        run: |
+          node -e "const n=44100*30,b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(44100,24);b.writeUInt32LE(88200,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.sin(i/20)*8000,44+i*2);require('fs').writeFileSync('som.wav',b)"
+          $w = (Resolve-Path som.wav).Path.Replace('\','/')
+          Set-Content t.html "<title>Prova</title><audio id=a loop autoplay src='file:///$w'></audio><script>const s=navigator.mediaSession;let i=1;const m=()=>s.metadata=new MediaMetadata({title:'Faixa '+i,artist:'Conjunto'});m();s.setActionHandler('nexttrack',()=>{i++;m()});a.play()</script>"
+          $h = (Resolve-Path t.html).Path
+          Start-Process msedge -ArgumentList '--no-first-run','--autoplay-policy=no-user-gesture-required','--allow-file-access-from-files',"--user-data-dir=$env:RUNNER_TEMP\ed","file:///$($h.Replace('\','/'))"
+          Start-Sleep 12
+          $pasta = Join-Path $env:LOCALAPPDATA 'Presenter Flow é\spotify'
+          node um.js $pasta edge status pause status resume play:sim status play:nao status next status
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: laelpereira-ui/presenter-church-flow-app, token: "${{ secrets.APP_CODE_TOKEN }}", ref: "${{ inputs.commit }}", persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Argumentos vazios no osascript
+        shell: bash
+        run: |
+          echo "» com vazios: $(osascript -e 'on run argv' -e 'return ((count of argv) as text) & " [" & (item 2 of argv) & "]"' -e 'end run' a '' c '')"
+      - name: O script lê-se e corre até onde não precisa do Spotify aberto
+        shell: bash
+        run: |
+          brew install --cask spotify 2>&1 | grep -c "successfully installed"
+          node -e "const s=require('fs').readFileSync('src/server/spotify.js','utf8');require('fs').writeFileSync('m.applescript',/const MAC = \`([^]*?)\`;/.exec(s)[1].replaceAll('application id \"com.spotify.client\"','application \"/Applications/Spotify.app\"'))"
+          osacompile -o m.scpt m.applescript && echo "» compila"
+          node -e "const {Spotify}=require('./src/server/spotify');(async()=>{const S=new Spotify();for(const op of ['status','pause','resume','next']){const t=Date.now();let r;try{r=JSON.stringify(await S.manda(op))}catch(e){r='ERRO '+e.message}console.log('»',op,r,Date.now()-t,'ms')}process.exit()})()"
+          pgrep -l Spotify || echo "» o Spotify não foi aberto"
